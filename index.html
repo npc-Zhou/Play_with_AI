@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="harbour-version" content="5">
+<meta name="harbour-version" content="6">
 <meta name="theme-color" content="#0e1c29">
 <title>静泊 · 希佩尔海军上将号</title>
 <meta name="description" content="在北欧微缩港湾里，跟随镜头欣赏希佩尔海军上将号。可自由探索，切换昼夜。">
@@ -19,21 +19,38 @@ h1 span{font-size:.81em}
 .subtitle{display:flex;gap:13px;align-items:center;font:normal 15px/1.45 "Songti SC",SimSun,serif;letter-spacing:.19em;margin-top:9px}
 .subtitle::before{content:'';display:block;width:30px;height:1px;background:var(--g)}
 .panel{background:rgba(10,23,35,.72);box-shadow:0 6px 24px #0002,inset 0 1px 0 #ffffff07;backdrop-filter:blur(17px);-webkit-backdrop-filter:blur(17px);border:1px solid #cedee434;border-radius:18px}
-button,input,#settings,nav,.bar,#tour{pointer-events:auto}
+button,input,.popup,nav,.bar,#tour{pointer-events:auto}
 button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;font:inherit;font-size:14px;letter-spacing:.04em;color:inherit;background:none;cursor:pointer;border-radius:12px;padding:0 12px;min-height:40px;transition:color .2s,background .2s;white-space:nowrap}
 button svg{width:19px;height:19px;display:block;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
 button:focus-visible,input:focus-visible{outline:2px solid var(--g);outline-offset:1px}
 @media(hover:hover){button:hover{color:white;background:#eaf6ff16}}
 button[aria-pressed=true]{color:var(--g);background:#f8ca821a}
 nav{right:var(--x);top:var(--y);display:flex;gap:3px;padding:4px}nav button{width:40px}
-#settings{right:var(--x);top:calc(var(--y) + 60px);padding:18px 18px 15px;width:min(318px,91vw);max-height:calc(100% - var(--y) - 80px);overflow:auto;z-index:3;background:#0b1b2af2}
-#settings h3{font-size:14px;font-weight:500;letter-spacing:.07em;color:#d7e1e6;margin:0 0 8px}
+.popup{right:var(--x);top:calc(var(--y) + 60px);padding:18px 18px 15px;width:min(318px,91vw);max-height:calc(100% - var(--y) - 80px);overflow:auto;z-index:3;background:#0b1b2af2}
+.song{display:flex;align-items:center;gap:14px;margin-bottom:15px;padding-bottom:15px;border-bottom:1px solid #cfdeec22}
+.song label{font:17px/1.35 Georgia,serif;color:var(--g)}.song small{display:block;font:10px/1.6 system-ui,sans-serif;color:#c3cfda}
+#volume{width:87px}#volume::-webkit-slider-runnable-track{background:linear-gradient(90deg,#887c6a,#f5cc8b)}
+#music{position:relative}#music span{display:none}#music[data-wait] svg{animation:wait .7s ease-in-out infinite alternate}
+@keyframes wait{to{opacity:.35}}
+@media(min-width:981px){nav #music{width:auto;padding:0 13px}#music span{display:inline;font:15px/1.3 Georgia,serif}}
+.popup h3{font-size:14px;font-weight:500;letter-spacing:.07em;color:#d7e1e6;margin:0 0 8px}
 #settings .row{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 17px}
 #settings .row button{background:#d7e8ff0b;flex:1;padding:0 9px;border:1px solid #cfdeec14}
 #settings .row button[aria-pressed=true]{border-color:#edce8b66;color:var(--g)}
 #settings #shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #settings #shots button{padding:0 3px;font-size:13px;min-height:41px}
-#settings p{font-size:13px;line-height:1.75;margin:0;color:#c3cfda}
+.popup p{font-size:13px;line-height:1.75;margin:0;color:#c3cfda}
+#unlock{top:calc(var(--y) + 59px);right:var(--x);font-size:13px;color:#ffe1b0;background:#0e1c2ae6;padding:0 16px}
+#hud:has(.popup:not([hidden])) #unlock{display:none}
+.guideHead{display:flex;justify-content:space-between;align-items:center;margin:-6px -7px 9px 0}
+#guide h2{font:normal 19px/1.3 "Songti SC",SimSun,serif;letter-spacing:.13em;margin:0}
+#guide h3{color:var(--g);margin:0 0 5px}
+#closeGuide{font-size:25px;color:#bfd0dc;min-width:40px}
+#guide dl{margin:0 0 13px;display:grid;grid-template-columns:4em 1fr;font-size:13px;line-height:1.65;row-gap:3px}
+#guide dt{color:#afbecb}#guide dd{margin:0}
+#guide p{padding-top:9px;border-top:1px solid #cfdeec22}#guide p+p{border:0;padding-top:6px}
+@media(max-width:720px) and (orientation:portrait){#unlock{top:calc(var(--y) + 107px)}}
+@media(max-width:482px) and (orientation:landscape){header{display:none}}
 #tour{left:var(--x);bottom:calc(var(--b) + 6px);display:flex;gap:4px;align-items:center;min-height:60px;padding:6px}
 #play{width:42px;height:42px;border-radius:50%;color:#142332;background:#f1d29b}
 #home{width:42px}
@@ -59,9 +76,9 @@ time{font:15px/1.2 Georgia,serif;letter-spacing:.07em;font-variant-numeric:tabul
 #notice{position:absolute;top:17%;left:50%;transform:translateX(-50%);font-size:14px;padding:10px 16px;pointer-events:none;text-align:center;opacity:0;transition:opacity .25s}
 [hidden]{display:none!important}
 @media(max-width:980px){#caption,#loop span{display:none}.bar{width:min(470px,61vw)}#tour{gap:0;padding:4px}#loop{padding:0 13px}#times button{gap:5px;padding:0 4px}}
-@media(max-width:720px){body{--x:max(15px,env(safe-area-inset-left));--y:max(18px,env(safe-area-inset-top))}h1{font-size:clamp(17px,4.2vw,24px);letter-spacing:.09em}.subtitle{font-size:12px;letter-spacing:.09em;gap:7px;margin-top:6px}.subtitle::before{width:14px}nav{top:calc(var(--y) + 54px);padding:2px;gap:0}nav button{width:39px}#settings{top:calc(var(--y) + 108px);max-height:calc(100% - var(--y) - 126px)}.bar{width:calc(100% - var(--x)*2);max-width:475px}#tour{bottom:calc(var(--b) + 90px);min-height:46px}#caption,#loop span{display:block}#loop{bottom:calc(var(--b) + 90px);min-height:51px}#times button{font-size:13px}#times svg{width:16px;height:16px}#scrub{height:29px}}
+@media(max-width:720px){body{--x:max(15px,env(safe-area-inset-left));--y:max(18px,env(safe-area-inset-top))}h1{font-size:clamp(17px,4.2vw,24px);letter-spacing:.09em}.subtitle{font-size:12px;letter-spacing:.09em;gap:7px;margin-top:6px}.subtitle::before{width:14px}nav{top:calc(var(--y) + 54px);padding:2px;gap:0}nav button{width:39px}.popup{top:calc(var(--y) + 108px);max-height:calc(100% - var(--y) - 126px)}.bar{width:calc(100% - var(--x)*2);max-width:475px}#tour{bottom:calc(var(--b) + 90px);min-height:46px}#caption,#loop span{display:block}#loop{bottom:calc(var(--b) + 90px);min-height:51px}#times button{font-size:13px}#times svg{width:16px;height:16px}#scrub{height:29px}}
 @media(max-width:365px){#times svg,#loop span{display:none}}
-@media(max-height:510px) and (orientation:landscape){body{--y:max(10px,env(safe-area-inset-top));--b:max(9px,env(safe-area-inset-bottom))}h1{font-size:20px}.subtitle{font-size:12px;margin-top:4px}nav{top:var(--y)}#settings{top:calc(var(--y) + 49px);max-height:calc(100vh - var(--y) - 60px)}#times svg,#caption,#loop span{display:none}#tour,#loop{bottom:var(--b);min-height:39px}.bar{width:58vw;padding:1px 5px 3px}#times button{min-height:31px}#scrub{height:19px}#play,#home,nav button{width:35px;min-height:35px;height:35px}#tour{padding:2px}}
+@media(max-height:510px) and (orientation:landscape){body{--y:max(10px,env(safe-area-inset-top));--b:max(9px,env(safe-area-inset-bottom))}h1{font-size:20px}.subtitle{font-size:12px;margin-top:4px}nav{top:var(--y)}.popup{top:calc(var(--y) + 49px);max-height:calc(100vh - var(--y) - 60px)}#times svg,#caption,#loop span{display:none}#tour,#loop{bottom:var(--b);min-height:39px}.bar{width:58vw;padding:1px 5px 3px}#times button{min-height:31px}#scrub{height:19px}#play,#home,nav button{width:35px;min-height:35px;height:35px}#tour{padding:2px}}
 #measure{left:50%;transform:translateX(-50%);bottom:max(14%,92px);height:26px;letter-spacing:1px;text-align:center;color:#ffe9b9;text-shadow:0 1px 3px #071221;font-size:13px;border-bottom:2px solid currentColor}
 #measure:before,#measure:after{content:"";width:2px;background:currentColor;position:absolute;height:9px;bottom:-1px;left:0}
 #measure:after{left:auto;right:0}
@@ -70,17 +87,29 @@ time{font:15px/1.2 Georgia,serif;letter-spacing:.07em;font-variant-numeric:tabul
 </style>
 </head>
 <body>
+<audio id="score" src="./trollfjord.mp3" preload="metadata" loop playsinline></audio>
 <canvas id="sea" tabindex="0" aria-label="可交互的希佩尔海军上将号微缩港湾"></canvas>
 <div id="hud"><span id="measure" hidden>50 m</span>
 <header><h1>ADMIRAL HIPPER</h1><div class="subtitle">静泊 · 希佩尔海军上将号</div></header>
-<nav class="panel" aria-label="显示和声音"><button id="sound"></button><button id="gear"></button><button id="full"></button><button id="hide"></button></nav>
-<section id="settings" class="panel" hidden>
+<nav class="panel" aria-label="显示和声音"><button id="music"></button><button id="sound"></button><button id="help" aria-controls="guide" aria-expanded="false"></button><button id="gear" aria-controls="settings" aria-expanded="false"></button><button id="full"></button><button id="hide"></button></nav>
+<button id="unlock" class="panel" hidden>轻触播放音乐与环境音</button>
+<section id="guide" class="panel popup" aria-labelledby="guideTitle" hidden>
+<div class="guideHead"><h2 id="guideTitle">操作提示</h2><button id="closeGuide" aria-label="关闭操作提示">×</button></div>
+<h3>电脑</h3>
+<dl><dt>旋转</dt><dd>按住左键拖动</dd><dt>平移</dt><dd>Shift ＋ 左键拖动，或按住滚轮拖动</dd><dt>缩放</dt><dd>滚动鼠标滚轮</dd><dt>快捷键</dt><dd>空格暂停或继续巡游，H 隐藏界面</dd></dl>
+<h3>手机与平板</h3>
+<dl><dt>旋转</dt><dd>单指拖动</dd><dt>平移</dt><dd>双指一起拖动</dd><dt>缩放</dt><dd>双指捏合或张开</dd></dl>
+<p>双击或双点画面回到全景。点左下角播放键继续巡游。手动选时间会暂停昼夜循环。</p>
+<p>音符控制音乐，扬声器控制环境音。两者默认开启，若没有声音，轻触画面即可。</p>
+</section>
+<section id="settings" class="panel popup" hidden>
+<div class="song"><label for="volume">Trollfjord<small>World of Warships Music Group</small></label><input type="range" id="volume" min="0" max="100" value="48" aria-label="音乐音量"></div>
 <h3>渲染画质</h3><div id="quality" class="row"><button>自动</button><button>流畅</button><button>均衡</button><button>精细</button></div>
 <h3>定点观察</h3><div id="shots" class="row"><button>全景</button><button>舰艏</button><button>舰侧</button><button>码头</button><button>水下</button><button>前舰岛</button><button>水上飞机</button><button>舷侧细节</button><button>甲板俯视</button><button>港区俯视</button><button>灯塔渔湾</button><button>修船工坊</button></div>
-<p>定点观察时可复制网址分享该视角。自动巡游每圈 40 秒。拖动旋转，滚轮或双指开合缩放。右键拖动或双指平移。双击回到全景。空格控制运镜，H 隐藏界面。</p>
+<p>巡游每圈 2 分钟，昼夜循环每轮 4 分钟。定点观察时，复制网址即可分享当前机位。</p>
 </section>
 <div id="tour" class="panel"><button id="play"></button><div id="caption"><span id="shot">港湾全景</span><div id="progress"><i></i></div></div><button id="home"></button></div>
-<div class="bar panel"><div id="times"></div><div id="scrub"><input type="range" min="0" max="1439" step="1" value="1050" aria-label="港口时间"><time>17:30</time></div></div>
+<div class="bar panel"><div id="times"></div><div id="scrub"><input type="range" min="0" max="1439" step="1" value="720" aria-label="港口时间"><time>12:00</time></div></div>
 <button class="panel" id="loop"></button>
 </div>
 <button class="panel" id="reveal"></button>
@@ -1695,7 +1724,7 @@ function railU(d){
  while(hi-lo>1){let m=(hi+lo)>>1;if(railL[m]<=d)lo=m;else hi=m}
  return (lo+clamp((d-railL[lo])/(railL[hi]-railL[lo])))*.5
 }
-function trainU(t,i=0){return railU(231+11.76*i-5.24*((t+14.4)%52))}
+function trainU(t,i=0){return railU(231+11.76*i-5.24*((t+49.4)%52))}
 function carFrame(t,i){
  const u=trainU(t,i);
  if(u<7.51||u>228.09)return pose(0,-118,0);
@@ -1927,28 +1956,75 @@ function ocean(){
 function construct(){
  seed=4052;groups.length=lights.length=0;buildPort();buildVessel();buildLife();ocean()
 }
-// Continuous front-of-house tour. Four corner depths are included in framing.
-const DURATION=40;
-function rail(seconds,aspect){
- const phase=(seconds%DURATION)/DURATION*TAU;
- const az=-.601*sin(phase+.394),el=(25.6+7.8*sin(phase-.02)+2.3*sin(2*phase-.24))*PI/180;
- const eyeDir=[sin(az)*cos(el),sin(el),cos(az)*cos(el)],right=[cos(az),0,-sin(az)],up=cross(eyeDir,right);
- const ease=.5-.5*cos(phase),fov=22,ang=Math.tan(fov*PI/360);
- let target=[-sin(az)*18,-6+6.6*ease,5+7*ease];
- // Smooth distance changes. Keep both ends of the ship in shot at all times.
- const spread=(a,b)=>.5*(a+b+sqrt((a-b)*(a-b)+32*32));
- let radius=355-28*ease;
- const fit=(x,y,z,wide,tall)=>{
- let r=sub([x,y,z],target),q=dot(r,eyeDir);
- radius=spread(radius,q+max(abs(dot(r,right))/(ang*wide*aspect),abs(dot(r,up))/(ang*tall)))};
- for(let side of both){
-  for(let end of both){
-   fit(side*118,-39,end*100,.896+.058*ease,.835+.122*ease);
-   fit(side*118,end<0?43:0,end*100,.896+.058*ease,.835+.122*ease)
-  }
-  fit(side*104,9,16-side*10,.838,.71);fit(side*29,42,16-side*3,.82,.732)
+// A continuous 2-minute orbit with separate eye, subject and lens keys for phones.
+const DURATION=120;
+const tourNames=[[0,'港湾全景'],[8,'驶入港湾'],[17,'掠过舰艏'],[27,'前舰岛'],[36.5,'水上飞机'],[45,'舰尾回望'],[55,'吊机码头'],[64,'修船工坊'],[74,'港区铁路'],[84,'渔湾栈桥'],[92,'灯塔海岬'],[103,'归航远眺'],[116,'港湾全景']];
+function tourTitle(sec){
+ let i=0;while(i+1<tourNames.length&&sec>=tourNames[i+1][0])i++;
+ return tourNames[i][1]
+}
+function panorama(az,el,aspect){
+ const v=[sin(az)*cos(el),sin(el),cos(az)*cos(el)],right=[cos(az),0,-sin(az)],up=cross(v,right);
+ const fov=25,ang=Math.tan(fov*PI/360),target=[-3,-4,4];
+ let radius=310;
+ for(let a of both)for(let b of both)for(let y of [-39,b===-1?44:0]){
+  let d=sub([a*118,y,b*100],target);
+  radius=max(radius,dot(d,v)+max(abs(dot(d,right))/(ang*.894*aspect),abs(dot(d,up))/(ang*.816)))
  }
- return {target,eye:add(target,scale(eyeDir,radius)),fov}
+ return [...add(target,scale(v,radius)),...target,fov]
+}
+// Monotone cubic interpolation. Target, azimuth, elevation, log range and lens
+// share a timebase. The end connects to the beginning with matching velocity.
+let lastFrameRatio,course;
+function itinerary(aspect){
+ const portrait=S(1.32,.49,aspect),tall=max(1,.439/aspect);
+ let keys=[];
+ function mark(t,wide,phone=wide){
+  const [x,y,z,u,h,v,f]=lerp(wide,phone,portrait);
+  let d=sub([x,y,z],[u,h,v]),len=hypot(...d);
+  keys.push([t,u,h,v,atan2(d[0],d[2]),Math.asin(d[1]/len),Math.log(len*(phone===wide?1:tall)),f])
+ }
+ mark(0,panorama(-.465,.475,aspect));
+ mark(4,panorama(-.573,.443,aspect));
+ mark(13,[-175,55,151,-25,9,15,35],[-201,59,115,-68,7,20,48]);
+ mark(21,[-135,23,80,-69,7,21,36],[-146,26,57,-79,7,22,53]);
+ mark(26,[-94,22,69,-44,12,20,39],[-104,26,64,-47,11,20,54]);
+ mark(32,[-48,27,63,-23,17,18,40],[-49,29,64,-25,18,18,55]);
+ mark(39,[19,30,58,10.5,13,16,39],[20,31,60,11,14,15,51]);
+ mark(45,[68,29,68,36,11,13,39],[68,30,60,42,11,13,54]);
+ mark(51,[112,31,60,64,8,8,39],[120,27,49,70,7,9,54]);
+ mark(57,[127,41,26,58,8,-10,41],[125,39,23,58,10,-9,54]);
+ mark(63,[112,39,0,74,7,-44,44],[114,38,-2,79,6,-44,56]);
+ mark(69,[82,36,-15,53,8,-57,45],[79,32,-15,59,8,-55,56]);
+ mark(76,[26,45,-20,1,7,-62,46],[34,43,-18,3,7,-62,56]);
+ mark(81,[-13,43,-13,-32,7,-51,47],[-9,45,-14,-30,7,-52,57]);
+ mark(86,[-62,46,-9,-63,4,-25,48],[-61,44,-9,-62,4,-23,58]);
+ mark(89,[-88,42,1,-79,6,-22,49],[-89,44,0,-81,6,-22,60]);
+ mark(93.5,[-104,37,34,-94,14,-15,47],[-103,35,31,-102,14,-13,57]);
+ mark(98,[-120,28,37,-97,15,-11,44],[-121,26,33,-103,15,-10,55]);
+ mark(103,[-149,39,49,-74,9,2,39],[-151,42,50,-79,9,-1,54]);
+ mark(109,[-188,78,121,-13,9,12,33],[-210,93,137,-24,9,9,45]);
+ mark(116,panorama(-.365,.503,aspect));
+ const n=keys.length;
+ keys.forEach((k,i)=>{
+  const a=keys[(i+n-1)%n],b=keys[(i+1)%n],before=k[0]-a[0]+(!i?DURATION:0),after=b[0]-k[0]+(i===n-1?DURATION:0);
+  k.m=k.map((x,j)=>{
+   let m=(x-a[j])/before,l=(b[j]-x)/after;
+   return m*l<=0?0:3*(before+after)/((2*after+before)/m+(2*before+after)/l)
+  })
+ });
+ keys.push(Object.assign([DURATION,...keys[0].slice(1)],{m:keys[0].m}));
+ return keys
+}
+function rail(seconds,aspect){
+ aspect=clamp(aspect,.25,4);
+ if(lastFrameRatio!==aspect){course=itinerary(aspect);lastFrameRatio=aspect}
+ const t=(seconds%DURATION+DURATION)%DURATION;
+ let j=0;while(t>=course[j+1][0])j++;
+ const a=course[j],b=course[j+1],dt=b[0]-a[0],k=(t-a[0])/dt;
+ const [,x,y,z,az,el,logDist,fov]=a.map((v,i)=>mix(v,b[i],smooth(k))+k*(1-k)*dt*((1-k)*a.m[i]-k*b.m[i]));
+ const target=[x,y,z],dir=[sin(az)*cos(el),sin(el),cos(az)*cos(el)];
+ return {target,eye:add(target,scale(dir,exp(logDist))),fov}
 }
 function baseShot(i,aspect){
  if(!i)return rail(0,aspect);
@@ -2037,9 +2113,20 @@ float hash(vec2 p){vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));q+=dot(q,q.yzx+33.
 float noise(vec2 p){vec2 a=floor(p),u=fract(p);u=u*u*(3.-2.*u);
 return mix(mix(hash(a),hash(a+vec2(1,0)),u.x),mix(hash(a+vec2(0,1)),hash(a+1.),u.x),u.y);}
 vec2 dock(vec2 p){return mat2(.994521895,.104528463,-.104528463,.994521895)*(p-vec2(0.,16.));}
-float rip(vec2 p){
- return (.127*sin(p.y*.86+p.x*.27+1.49*tm)+.103*sin(p.x*.59-p.y*.32+1.16*tm)+.065*sin(p.y*1.91+p.x*.87-tm*2.17));
+// One displacement field for surface and exposed edges. Modulate phase
+// and amplitude independently as patches of wind move across the harbour.
+vec3 swell(vec2 p){
+ vec2 d=p*.055;
+ float a=noise(d+vec2(.039,-.026)*tm)-.5;
+ float b=noise(d.yx*1.61+vec2(-.062,.05)*tm)-.5;
+ vec3 q=vec3(dot(p,vec2(.253,.634))+1.59*tm+3.72*a+1.4*b,
+             dot(p,vec2(.51,-.249))+.97*tm+4.82*b-1.2*a,
+             dot(p,vec2(-.13,1.08))+1.87*tm+2.9*b-2.4*a);
+ vec3 h=vec3(.107+.098*b,.071-.075*a,.033+.042*a);
+ vec3 cs=h*cos(q);
+ return vec3(dot(h,sin(q)),dot(cs,vec3(.253,.51,-.13)),dot(cs,vec3(.634,-.249,1.08)));
 }
+float rip(vec2 p){return swell(p).x;}
 `;
 const vert=glHead+common+`
 layout(location=0) in vec3 pos;
@@ -2117,52 +2204,101 @@ float edge(float n,float th){
  float f=max(.001,fwidth(n));float w=th+f*.42;
  return (1.-smoothstep(max(.0,th-f*.48),w,abs(fract(n)-.5)))*min(1.,2.*th/f)*fade(f);
 }
+// Analytic derivatives of a compact, smooth triangular noise kernel.
+// Each band travels in its own direction and is filtered by the pixel footprint.
+vec3 chop(vec2 p){
+ vec2 i=floor(p+.366025404*(p.x+p.y)),r=p-i+.211324865*(i.x+i.y);
+ vec2 b=r.x>r.y?vec2(1.,0.):vec2(0.,1.);
+ vec3 x=r.x+vec3(0.,.211324865-b.x,-.577350269);
+ vec3 y=r.y+vec3(0.,.211324865-b.y,-.577350269);
+ vec3 tx=i.x+vec3(0.,b.x,1.),ty=i.y+vec3(0.,b.y,1.);
+ vec3 seed=fract(tx*.1031+ty*.11369);
+ seed=fract(seed*(seed+32.31)*(seed+seed+13.71));
+ vec3 gx=seed*2.-1.,gy=abs(gx)-.5;
+ gx-=floor(gx+.5);
+ vec3 norm=inversesqrt(gx*gx+gy*gy);
+ gx*=norm;gy*=norm;
+ vec3 w=max(vec3(.0),.5-x*x-y*y),w3=w*w*w,w4=w3*w;
+ vec3 a=gx*x+gy*y,rad=-8.*a*w3;
+ return 74.*vec3(dot(w4,a),dot(w4,gx)+dot(rad,x),dot(w4,gy)+dot(rad,y));
+}
+vec3 band(vec2 p,vec2 along,vec2 drift,float reach,float pitch,float footprint){
+ vec2 across=vec2(-along.y,along.x);
+ vec2 coord=vec2(dot(p,along),dot(p,across)*reach)*pitch+drift*tm;
+ vec3 v=chop(coord);
+ return vec3(v.x,along*v.y+across*v.z*reach)*(1.-smoothstep(.15,.64,footprint*pitch));
+}
+float lightPath(vec2 delta,vec2 viewDir,float breakup,float spread){
+ float d=dot(viewDir,delta);
+ float off=dot(vec2(-viewDir.y,viewDir.x),delta);
+ float width=spread+.075*abs(d);
+ float u=(off+breakup*width)/width;
+ return exp(-u*u*1.8-abs(d)*.084)*smoothstep(-2.,2.,d);
+}
 vec3 surface(vec3 v){
- vec2 p=P.xz;float t=tm;
- vec2 w=p*vec2(.84,1.39);
- float k=noise(w*.23+vec2(t*.4,-t*.21));
- vec2 g=w+3.*k;
- float r=noise(g+vec2(-t*.87,t*.93));
- float r2=noise(g*2.54-vec2(.8,t*1.36));
- float d=.44*cos(p.y*.81+p.x*.21+t*1.33+3.*k)+.32*cos(p.x*.71-p.y*.62+t*.89+2.41*k);
- float l=noise(g.yx*3.3+t*.92);
- vec2 slope=vec2(.24*(r-.5)+.136*(r2-.5)+.052*d,.16*d+.235*(l-.5)+.089*(k-.5));
- vec3 norm=normalize(vec3(slope.x,1.,slope.y));
- float fres=pow(sat(1.-dot(norm,v)),2.55);
+ vec2 p=P.xz;
+ float foot=max(length(dFdx(p)),length(dFdy(p)));
+ vec3 ground=swell(p);
+ vec3 longWave=chop(p*.037+vec2(.036,-.024)*tm);
+ vec2 w=p+longWave.yz*.24+vec2(ground.x,-ground.x)*1.55;
+ vec2 pier=dock(p);
+ float wind=sat(.6+.48*longWave.x+.09*longWave.y);
+ float shelter=mix(.58,1.,smoothstep(-28.,20.,pier.y))*(.71+.29*C.r);
+ vec3 s=band(w,vec2(.339,.941),vec2(.42,.032),.34,.255,foot);
+ vec3 r=band(p+longWave.yz*.133+.17*s.x,vec2(-.476,.88),vec2(.64,-.15),.52,.54,foot);
+ vec3 m=band(p+.1*s.yz,vec2(.575,.818),vec2(.93,.16),.32,1.24,foot);
+ vec3 n=band(p+.06*r.yz,vec2(-.234,.972),vec2(1.21,-.18),.45,2.43,foot);
+ vec2 slope=ground.yz*C.r*(.63+.34*wind)+.007*longWave.yz;
+ slope+=(.015*s.yz+.017*r.yz+.016*m.yz+.011*n.yz)*(.51+.81*wind);
+ vec2 delta=p-boat.xy;
+ vec2 a=vec2(dot(delta,boat.zw),dot(delta,vec2(-boat.w,boat.z)));
+ float edgeWake=abs(a.y)-(2.46-.255*a.x)+.32*s.x+.39*r.x;
+ float fadeWake=smoothstep(1.,10.,-a.x)*(1.-smoothstep(10.,37.,-a.x));
+ float wake=exp(-abs(edgeWake)*.84)*fadeWake;
+ slope+=.14*vec2(-boat.w,boat.z)*sign(a.y)*wake*sin(3.9*edgeWake-.8*tm);
+ slope*=shelter;
+ vec3 norm=normalize(vec3(-slope.x,1.,-slope.y));
+ float fres=pow(sat(1.-dot(norm,v)),3.25);
  vec3 refl=reflect(-v,norm);
+ vec2 dir2=v.xz/max(.001,length(v.xz));
+ vec2 shift=vec2(dot(slope,vec2(dir2.y,-dir2.x)),dot(slope,dir2));
  vec2 uv=gl_FragCoord.xy*px;
- vec4 mir=texture(mirrorMap,clamp(uv+slope*vec2(.041,.112),.0001,.9999));
+ vec2 offset=shift*vec2(.068/aspect,.136)*(.7+.55*(1.-v.y));
+ vec4 mir=texture(mirrorMap,clamp(uv+offset,.0001,.9999));
  float shadow=shade(P,vec3(0,1,0));
  float west=pow(sat(dot(normalize(vec3(dir.x,.11,dir.z)),normalize(vec3(refl.x,.11,refl.z)))),4.);
- vec3 sunset=mix(vec3(.36,.65,.78),vec3(1.16,.63,.25),west*gold)*day;
- vec3 env=mix(sky*vec3(.6,.72,.82),sunset+vec3(.065,.152,.231)*(1.-day),.8*pow(sat(1.-refl.y),2.));
- vec2 pier=dock(p);float left=sat(-pier.x/99.5),right=sat(pier.x/100.8);
+ vec3 sunset=mix(vec3(.4,.63,.79),vec3(1.15,.61,.28),west*gold)*day;
+ vec3 env=mix(sky*vec3(.52,.7,.86),sunset+vec3(.067,.141,.255)*(1.-day),.8*pow(sat(1.-refl.y),2.));
+ float left=sat(-pier.x/99.5),right=sat(pier.x/100.8);
  float halfWidth=pier.x<0.?10.39*(1.-.53*pow(left,2.28)-.47*pow(left,4.85)):10.39*sqrt(sat(1.-pow(right,3.31)));
  float side=abs(pier.y)-halfWidth;
- float under=1.-.72*exp(-max(side,0.)*.27)*step(abs(pier.x),102.);
- vec3 sea=mix(vec3(.008,.122,.164),vec3(.039,.385,.41),.3+.43*k+.17*r+.1*l);
- sea+=vec3(.048,.073,.031)*(1.-C.g);
- vec3 c=sea*(.23+day*.64)*(.58+.42*shadow)*under;
- c=mix(c,env,.16+.61*fres);
- c=mix(c,mir.rgb,mir.a*detail*(.48+.43*fres));
- vec3 glintDir=normalize(vec3(.045,.3,-1.));
- float spec=sat(dot(refl,mix(dir,glintDir,gold)));
- spec=mix(spec,sat(dot(refl,glintDir)),gold);
- 
- float shine=pow(spec,250.)*1.63+pow(spec,38.)*.29+pow(spec,1100.)*3.2;
- vec3 honey=mix(vec3(.42,.68,1.),mix(vec3(1.,.97,.86),vec3(1.,.66,.29),gold),day);
- c+=honey*(.31+.52*shadow)*(shine+.16*west*gold*pow(max(0.,1.-v.y),2.));
- c+=vec3(.045,.122,.153)*pow(sat(.55+d*.51+r2*.22),5.)*day*shadow;
- float foam=exp(-abs(side)*1.55)*(1.-smoothstep(98.,106.,abs(pier.x)))+.92*C.b+.47*exp(-abs(pier.y+14.)*1.55)*step(abs(pier.x+2.),76.);
- vec2 b=p-boat.xy;
- vec2 a=vec2(dot(b,boat.zw),dot(b,vec2(-boat.w,boat.z)));
- float wake=exp(-abs(abs(a.y)-(2.8-.24*a.x))*.94)*smoothstep(3.,13.,-a.x)*(1.-smoothstep(8.,35.,-a.x));
+ float under=1.-.75*exp(-max(side,0.)*.27)*step(abs(pier.x),102.);
+ float crest=.48*s.x+.27*r.x+.17*m.x+.08*n.x;
+ float clarity=sat(.22+.135*longWave.x+.09*wind+.26*crest+.59*(1.-C.g));
+ vec3 sea=mix(vec3(.012,.203,.285),vec3(.068,.463,.474),clarity);
+ vec3 c=sea*(.224+day*.74)*(.55+.45*shadow)*under;
+ c=mix(c,env,.119+.73*fres);
+ c=mix(c,mir.rgb,mir.a*detail*(.49+.45*fres));
+ float blur=smoothstep(.02,.42,foot);
+ float spec=sat(dot(refl,dir));
+ float power=mix(525.,97.,blur);
+ float shine=pow(spec,power)*(.19+.0031*power)+pow(spec,34.)*.23;
+ vec3 light=mix(vec3(.38,.58,.94),mix(vec3(.99,.97,.83),vec3(1.,.63,.3),gold),day);
+ c+=light*(.16+.79*shadow)*(shine+.17*west*gold*pow(sat(1.-v.y),2.));
+ c+=vec3(.088,.211,.202)*smoothstep(.34,.79,crest+shift.y*1.37)*day*shadow;
+ float froth=sat(.45+.31*r.x+.39*m.x+.35*n.x+.17*s.x);
+ float foam=exp(-abs(side+.32*s.x)*1.48)*(1.-smoothstep(98.,106.,abs(pier.x)))+.92*C.b;
+ foam+=.47*exp(-abs(pier.y+14.)*1.55)*step(abs(pier.x+2.),76.);
  foam+=wake+.66*exp(-abs(length(a/vec2(8.9,3.3))-1.)*6.);
- c+=vec3(.71,.82,.85)*foam*smoothstep(.4,.81,.42*r+.58*r2)*(.22+.69*day);
- float shineX=pow(sat(1.-abs(mod(pier.x+84.+r*3.,24.)-12.)*.17),3.);
- float warm=pow(sat(1.-abs(mod(pier.x+30.+r*4.4,26.)-12.)*.147),4.);
- c+=lit*vec3(1.22,.634,.16)*warm*exp(-abs(pier.y-9.)*.043)*smoothstep(.39,.74,l)*step(abs(pier.x),83.);
- c+=lit*vec3(.92,.5,.13)*shineX*exp(-abs(pier.y+15.)*.049)*smoothstep(.4,.74,l)*step(abs(pier.x),75.);
+ c+=vec3(.71,.82,.85)*foam*smoothstep(.32,.83,froth)*(.22+.69*day);
+ if(lit>.01){
+  float k=7.*shift.x+crest*.6;
+  float path=1.42*lightPath(p-vec2(-103.3,-9.7),dir2,k,1.37);
+  path+=.66*lightPath(p-vec2(-71.8,-23.7),dir2,k,.89)+.72*lightPath(p-vec2(65.6,-16.8),dir2,k,1.);
+  path+=.59*lightPath(p-vec2(4.9,-18.8),dir2,k,1.16)+.52*lightPath(p-vec2(25.9,-37.4),dir2,k,1.);
+  path+=.68*lightPath(p-vec2(-46.5,-49.1),dir2,k,1.14)+.74*lightPath(p-vec2(74.6,-51.1),dir2,k,1.03);
+  c+=lit*vec3(1.14,.603,.19)*path*smoothstep(.22,.85,froth+shift.y*1.71);
+ }
  return c;
 }
 void main(){
@@ -2503,6 +2639,8 @@ function device(g){
 }
 const byId=s=>document.getElementById(s), canvas=byId('sea'),controls=byId('hud'),settings=byId('settings'),range=document.querySelector('#scrub input'),clock=document.querySelector('time');
 const icons={
+ note:'M9 17.5V5L20 3V15.5M9 8L20 6M9 17.5a3.25 2.5 0 1 1-6.5 0a3.25 2.5 0 1 1 6.5 0M20 15.5a3.25 2.5 0 1 1-6.5 0a3.25 2.5 0 1 1 6.5 0',
+ help:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M8.9 8.85a3.15 3 0 1 1 4.4 2.75Q12 12.1 12 14M12 17.5v.15',
  play:'M7 4L20 12L7 20Z',pause:'M8 5V19M16 5V19',home:'M3 11a9 9 0 1 1 2.64 7.36M3 5v6h6',
  sound:'M4 9H8L13 5V19L8 15H4ZM16 9q3 3 0 6M19 6q6 6 0 12',mute:'M3 9H7L12 5V19L7 15H3ZM16 10l5 5M21 10l-5 5',
  gear:'M4 6H9M13 6H20M4 12H14M18 12H20M4 18H7M11 18H20M9 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M14 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M7 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0',
@@ -2523,11 +2661,17 @@ let noticeTimer,uiTimer;
 function notify(msg){let n=byId('notice');n.textContent=msg;n.style.opacity=1;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.style.opacity=0,2500)}
 function wake(){
  clearTimeout(uiTimer);document.body.classList.remove('off');uiTimer=setTimeout(()=>{
- if(settings.hidden&&!points.size&&!document.querySelector('#hud :focus-visible'))document.body.classList.add('off')},6500)
+ if(settings.hidden&&byId('guide').hidden&&!points.size&&!document.querySelector('#hud :focus-visible'))document.body.classList.add('off')},6500)
 }
 function conceal(x){document.body.classList.toggle('hide',x);panel(false);wake()}
-function panel(x){settings.hidden=!x;byId('gear').setAttribute('aria-pressed',String(x));wake()}
-let sec=0,world=0,hour=17.5,goal=hour,cycling=false,playing=true,free=false,cam,blend=null,quality=-1,level=1,stamp,frames=0,elapsed=0;
+function panel(x,guide=false){
+ settings.hidden=!x;byId('guide').hidden=!guide;
+ for(let [id,state] of [['help',guide],['gear',x]]){
+  byId(id).setAttribute('aria-pressed',String(state));byId(id).setAttribute('aria-expanded',String(state))
+ }
+ wake()
+}
+let sec=0,world=0,hour=12,goal=hour,cycling=true,playing=true,free=false,cam,blend=null,quality=-1,level=1,stamp,frames=0,elapsed=0;
 const preset=[['dawn','清晨',5.5],['noon','正午',12],['sunset','黄昏',17.5],['blue','蓝调',19],['moon','深夜',23]];
 let view=0;const captions=['港湾全景','舰艏斜望','舰侧近景','码头灯影','水下切面','前舰岛','水上飞机','舷侧细节','甲板俯视','港区俯视','灯塔渔湾','修船工坊'];
 const anchors=['','#bow','#ship','#pier','#cutaway','#bridge','#seaplane','#side','#plan','#harbour','#cove','#yard'];
@@ -2562,17 +2706,20 @@ function motion(dt){
  if(blend){blend.time+=dt;let a=smooth(clamp(blend.time/1.38)),b=blend.start;
  let a0=sub(b.eye,b.target),a1=sub(f.eye,f.target),l0=hypot(...a0),l1=hypot(...a1),az0=atan2(a0[0],a0[2]),az1=atan2(a1[0],a1[2]);
  cam={target:lerp(b.target,f.target,a),fov:mix(b.fov,f.fov,a)};
- orbit(az0+atan2(sin(az1-az0),cos(az1-az0))*a,mix(Math.asin(a0[1]/l0),Math.asin(a1[1]/l1),a)+.24*sin(a*PI),mix(l0,l1,a)+45*sin(a*PI));
- if(a>=1)blend=null
+ const e0=Math.asin(clamp(a0[1]/l0,-1,1)),e1=Math.asin(clamp(a1[1]/l1,-1,1));
+ const lift=min(.24,max(0,(PI*.5-max(e0,e1))*.85));
+ orbit(az0+atan2(sin(az1-az0),cos(az1-az0))*a,mix(e0,e1,a)+lift*sin(a*PI),exp(mix(Math.log(l0),Math.log(l1),a))+45*sin(a*PI));
+ if(a>=1)blend=null;
+ else if(cam.eye[1]>0&&abs(cam.eye[0])<123&&abs(cam.eye[2])<105)cam.eye[1]=max(cam.eye[1],clearance(cam.eye[0],cam.eye[2]))
  }else cam=f
  }
- if(cycling){hour=(hour+dt*.08)%24;goal=hour}
+ if(cycling){hour=(hour+dt*(24/240))%24;goal=hour}
  else{let d=(goal-hour+36)%24-12;hour=abs(d)<.001?goal:(24+hour+d*(1-exp(-dt*4.1)))%24}
  const meter=byId('measure');
  meter.hidden=view!==9||free||playing;
  if(!meter.hidden)meter.style.width=50*innerHeight/(2*cam.eye[1]*Math.tan(cam.fov*PI/360))+'px';
  tickClock();
- byId('shot').textContent=free?'自由视角':view?captions[view]:playing?'港湾巡游':'港湾全景';
+ byId('shot').textContent=free?'自由视角':view?captions[view]:tourTitle(sec);
  document.querySelector('#progress i').style.transform='scaleX('+sec/DURATION+')'
 }
 function orbit(a,p,l){let r=l*cos(p);cam.eye=add(cam.target,[sin(a)*r,l*sin(p),cos(a)*r])}
@@ -2590,14 +2737,40 @@ function adjust(dx,dy,zoom,pan){
 }
 function gestures(){
  const mid=()=>{let [p,q]=points.values();return q?[(p.x+q.x)/2,(p.y+q.y)/2,max(1,hypot(p.x-q.x,p.y-q.y))]:[p.x,p.y,1]};
- canvas.oncontextmenu=e=>e.preventDefault();
- canvas.onpointerdown=e=>{panel(false);canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,{x:e.clientX,y:e.clientY});release()};
- canvas.onpointermove=e=>{if(!points.has(e.pointerId))return;let before=mid();points.set(e.pointerId,{x:e.clientX,y:e.clientY});let after=mid();
- adjust(after[0]-before[0],after[1]-before[1],before[2]/after[2],points.size>1||e.buttons===2||e.shiftKey)};
- canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{points.delete(e.pointerId);wake()};
+ // Do not capture the right mouse button. A tap reveals the controls and
+ // unlocks sound without interrupting the current camera path.
+ let tap=null;
+ canvas.onmousedown=canvas.onauxclick=e=>{if(e.button===1)e.preventDefault()};
+ canvas.onpointerdown=e=>{
+  if(e.button!==0&&e.button!==1)return;
+  if(e.button===1)e.preventDefault();
+  panel(false);canvas.setPointerCapture(e.pointerId);
+  const pan=e.button===1||e.shiftKey;
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY,pan,drag:false});
+  if(points.size>1){for(let p of points.values())p.drag=true;tap=null;release()}
+  canvas.style.cursor=pan?'move':'grabbing'
+ };
+ canvas.onpointermove=e=>{
+  let pt=points.get(e.pointerId);if(!pt)return;
+  if(!pt.drag){
+   if(hypot(e.clientX-pt.x,e.clientY-pt.y)<2.7)return;
+   pt.drag=true;tap=null;release()
+  }
+  let before=mid();pt.x=e.clientX;pt.y=e.clientY;let after=mid();
+  adjust(after[0]-before[0],after[1]-before[1],before[2]/after[2],points.size>1||pt.pan||e.shiftKey)
+ };
+ canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+  let p=points.get(e.pointerId);
+  if(p&&!p.drag&&e.type==='pointerup'&&e.pointerType==='touch'){
+   let now=performance.now();
+   if(tap&&now-tap.t<340&&hypot(p.x-tap.x,p.y-tap.y)<28){cut(0);tap=null}
+   else tap={x:p.x,y:p.y,t:now}
+  }
+  points.delete(e.pointerId);if(!points.size)canvas.style.cursor='';wake()
+ };
  canvas.ondblclick=()=>cut(0);
  canvas.addEventListener('wheel',e=>{e.preventDefault();wake();release();adjust(0,0,exp(clamp(e.deltaY*(e.deltaMode?.037:.00115),-.49,.49)),false)},{passive:false});
- window.addEventListener('blur',()=>{points.clear()});
+ window.addEventListener('blur',()=>{points.clear();canvas.style.cursor=''});
  window.addEventListener('keydown',e=>{
  wake();if(e.key.toLowerCase()==='h')conceal(!document.body.classList.contains('hide'));
  if(e.key==='Escape'){conceal(false);panel(false)}
@@ -2607,10 +2780,10 @@ function gestures(){
  });
  ['pointermove','pointerdown','focusin'].forEach(s=>window.addEventListener(s,wake));wake()
 }
-let audioCtx=null,audioOn=false;
+let audioCtx=null,audioOn=true;
 function ambience(){
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('audio');
- const c=new AC(),bus=c.createGain();bus.gain.value=.34;bus.connect(c.destination);
+ const c=new AC(),bus=c.createGain();bus.gain.value=.23;bus.connect(c.destination);
  let noise=c.createBuffer(1,c.sampleRate*9,c.sampleRate),p=noise.getChannelData(0);
  for(let i=0;i<p.length;i++)p[i]=Math.random()*2-1;
  for(let [hz,bw,rate,amp] of [[170,.62,.115,.47],[970,.43,.174,.113],[3150,.34,.212,.053]]){
@@ -2628,19 +2801,86 @@ function ambience(){
  }setTimeout(cry,14800+Math.random()*11800)}
  setTimeout(cry,4600);return c
 }
+// Enabled by default. Browsers may defer either audio API independently.
+// Retry only the channels the visitor has left on, within a trusted gesture.
+function sounds(){
+ const score=byId('score'),music=byId('music'),vol=byId('volume'),hint=byId('unlock');
+ let wanted=true,blocked=false,seq=0,hidden=false;
+ function refresh(){
+  const waitMusic=wanted&&blocked,waitSea=audioOn&&audioCtx?.state!=='running';
+  hint.hidden=hidden||!(waitMusic||waitSea);
+  hint.textContent='轻触播放'+(waitMusic&&waitSea?'音乐与环境音':waitMusic?'音乐':'环境音');
+  music.toggleAttribute('data-wait',waitMusic)
+ }
+ function labels(){
+  button(music,'note',(wanted?'暂停':'播放')+'音乐 · Trollfjord',false,wanted);
+  music.insertAdjacentHTML('beforeend','<span aria-hidden="true">Trollfjord</span>');
+  button('sound',audioOn?'sound':'mute',audioOn?'关闭环境音':'开启环境音',false,audioOn);
+  refresh()
+ }
+ function volume(){
+  let v=Number(vol.value)/100;
+  try{score.volume=v}catch{}
+  if(abs(score.volume-v)>.02){vol.hidden=true;vol.previousElementSibling.querySelector('small').textContent='使用设备音量键调节音乐'}
+ }
+ function startMusic(){
+  if(!wanted||hidden)return;
+  const id=++seq;
+  function failed(e){
+   if(seq!==id||!wanted||hidden)return;
+   if(e?.name==='NotAllowedError'||e?.name==='AbortError'){blocked=true;refresh();return}
+   wanted=false;blocked=false;labels();notify('音乐未能载入，请点音符重试')
+  }
+  try{
+   if(score.error)score.load();
+   score.play()?.catch(failed)
+  }catch(e){failed(e)}
+ }
+ function startSea(){
+  if(!audioOn||hidden||audioCtx?.state==='running')return;
+  try{
+   if(!audioCtx){audioCtx=ambience();audioCtx.onstatechange=refresh}
+   audioCtx.resume().then(refresh,refresh)
+  }catch(e){if(e?.name==='NotAllowedError'){refresh();return}audioOn=false;labels();notify('当前浏览器无法播放环境音')}
+ }
+ function retry(e){
+  if(hidden||e?.button>0||e?.target?.closest?.('#music,#sound'))return;
+  if(wanted&&(blocked||score.paused))startMusic();
+  if(audioOn&&audioCtx?.state!=='running')startSea()
+ }
+ score.onplaying=()=>{blocked=false;refresh()};
+ score.onpause=()=>{if(wanted&&!hidden){blocked=true;refresh()}};
+ vol.oninput=volume;volume();labels();
+ music.onclick=()=>{
+  wanted=!wanted;blocked=false;seq++;
+  if(wanted)startMusic();else score.pause();
+  startSea();labels()
+ };
+ byId('sound').onclick=()=>{
+  audioOn=!audioOn;
+  if(audioOn)startSea();else audioCtx?.suspend().catch(()=>{});
+  if(wanted&&(score.paused||blocked))startMusic();labels()
+ };
+ for(let type of ['pointerdown','pointerup','touchend','click','keydown'])
+  document.addEventListener(type,retry,{capture:true,passive:true});
+ window.addEventListener('pagehide',()=>{hidden=true;seq++;score.pause();audioCtx?.suspend().catch(()=>{});refresh()});
+ window.addEventListener('pageshow',()=>{if(hidden){hidden=false;retry();refresh()}});
+ startMusic();startSea();refresh()
+}
 function setQ(q){
  quality=q;level=q<0?(innerWidth<740||navigator.hardwareConcurrency<=4?1:2):q;frames=elapsed=0;
  Array.from(byId('quality').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i-1===q)))
 }
 function initUI(){
- playing=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;cam=fit();tour();cycle(false);setQ(-1);
- button('sound','mute','开启环境音');button('gear','gear','画质与镜头');button('full','full','全屏');
+ playing=!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;cam=fit();tour();cycle(true);setQ(-1);
+ button('help','help','操作提示',false,false);button('gear','gear','音乐、画质与镜头',false,false);button('full','full','全屏');
  button('hide','hide','隐藏界面');button('reveal','show','显示界面');button('home','home','回到全景');
  byId('hide').onclick=()=>conceal(true);byId('reveal').onclick=()=>conceal(false);
  byId('gear').onclick=()=>panel(settings.hidden);byId('play').onclick=togglePlay;byId('home').onclick=()=>cut(0);
  byId('loop').onclick=()=>cycle(!cycling);
- byId('sound').onclick=async()=>{try{audioCtx??=ambience();if(audioOn)await audioCtx.suspend();else await audioCtx.resume();
- audioOn=!audioOn;button('sound',audioOn?'sound':'mute',audioOn?'关闭环境音':'开启环境音',false,audioOn)}catch{notify('当前浏览器不支持音频播放')}};
+ byId('help').onclick=()=>panel(false,byId('guide').hidden);
+ byId('closeGuide').onclick=()=>{panel(false);byId('help').focus()};
+ sounds();
  let root=document.documentElement;
  if((!root.requestFullscreen&&!root.webkitRequestFullscreen)||document.fullscreenEnabled===false)byId('full').hidden=true;
  byId('full').onclick=async()=>{try{
