@@ -3,22 +3,23 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/verify-harbour.yml']
+    paths: ['index.html', '.github/workflows/verify-harbour.yml']
 
 permissions: {}
 jobs:
   public-page:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Compare the live HTTPS page with the published source without signing in
         shell: bash
         run: |
           set -euo pipefail
           page='https://npc-zhou.github.io/Play_with_AI/'
-          source='https://raw.githubusercontent.com/npc-Zhou/Play_with_AI/gh-pages/index.html'
+          # Compare to this release even if a CDN still has the previous branch tip.
+          source="https://raw.githubusercontent.com/npc-Zhou/Play_with_AI/$GITHUB_SHA/index.html"
           curl --fail --silent --show-error --max-time 20 --retry 2 "$source" -o expected.html
-          for attempt in 1 2 3 4 5; do
+          for attempt in {1..16}; do
             if curl --fail --silent --show-error --max-time 15 --write-out '%{http_code} %{content_type} %{size_download}\n' "$page" -o live.html > response.txt; then
               cat response.txt
               if grep -q '^200 text/html' response.txt && cmp -s expected.html live.html; then
