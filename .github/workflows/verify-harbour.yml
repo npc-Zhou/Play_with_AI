@@ -1,0 +1,35 @@
+name: Verify the public harbour page
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/verify-harbour.yml']
+
+permissions: {}
+jobs:
+  public-page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare the live HTTPS page with the published source without signing in
+        shell: bash
+        run: |
+          set -euo pipefail
+          page='https://npc-zhou.github.io/Play_with_AI/'
+          source='https://raw.githubusercontent.com/npc-Zhou/Play_with_AI/gh-pages/index.html'
+          curl --fail --silent --show-error --max-time 20 --retry 2 "$source" -o expected.html
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent --show-error --max-time 15 --write-out '%{http_code} %{content_type} %{size_download}\n' "$page" -o live.html > response.txt; then
+              cat response.txt
+              if grep -q '^200 text/html' response.txt && cmp -s expected.html live.html; then
+                grep -q 'ADMIRAL HIPPER' live.html
+                grep -q 'webgl2' live.html
+                sha256sum live.html
+                echo "Verified public page $page"
+                exit 0
+              fi
+            fi
+            sleep 8
+          done
+          echo "The public document could not be matched to the published source."
+          exit 1
