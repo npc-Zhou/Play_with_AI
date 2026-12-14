@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="harbour-version" content="4">
 <meta name="theme-color" content="#0e1c29">
 <title>静泊 · 希佩尔海军上将号</title>
 <meta name="description" content="在北欧微缩港湾里，跟随镜头欣赏希佩尔海军上将号。可自由探索，切换昼夜。">
@@ -30,6 +31,8 @@ nav{right:var(--x);top:var(--y);display:flex;gap:3px;padding:4px}nav button{widt
 #settings .row{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 17px}
 #settings .row button{background:#d7e8ff0b;flex:1;padding:0 9px;border:1px solid #cfdeec14}
 #settings .row button[aria-pressed=true]{border-color:#edce8b66;color:var(--g)}
+#settings #shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#settings #shots button{padding:0 3px;font-size:13px;min-height:41px}
 #settings p{font-size:13px;line-height:1.75;margin:0;color:#c3cfda}
 #tour{left:var(--x);bottom:calc(var(--b) + 6px);display:flex;gap:4px;align-items:center;min-height:60px;padding:6px}
 #play{width:42px;height:42px;border-radius:50%;color:#142332;background:#f1d29b}
@@ -68,8 +71,8 @@ time{font:15px/1.2 Georgia,serif;letter-spacing:.07em;font-variant-numeric:tabul
 <nav class="panel" aria-label="显示和声音"><button id="sound"></button><button id="gear"></button><button id="full"></button><button id="hide"></button></nav>
 <section id="settings" class="panel" hidden>
 <h3>渲染画质</h3><div id="quality" class="row"><button>自动</button><button>流畅</button><button>均衡</button><button>精细</button></div>
-<h3>定点观察</h3><div id="shots" class="row"><button>全景</button><button>舰艏</button><button>舰侧</button><button>码头</button><button>水下</button></div>
-<p>自动巡游每圈 40 秒。拖动旋转，滚轮或双指开合缩放。右键拖动或双指平移。双击回到全景。空格控制运镜，H 隐藏界面。</p>
+<h3>定点观察</h3><div id="shots" class="row"><button>全景</button><button>舰艏</button><button>舰侧</button><button>码头</button><button>水下</button><button>前舰岛</button><button>水上飞机</button><button>舷侧细节</button><button>甲板俯视</button></div>
+<p>定点观察时可复制网址分享该视角。自动巡游每圈 40 秒。拖动旋转，滚轮或双指开合缩放。右键拖动或双指平移。双击回到全景。空格控制运镜，H 隐藏界面。</p>
 </section>
 <div id="tour" class="panel"><button id="play"></button><div id="caption"><span id="shot">港湾全景</span><div id="progress"><i></i></div></div><button id="home"></button></div>
 <div class="bar panel"><div id="times"></div><div id="scrub"><input type="range" min="0" max="1439" step="1" value="1050" aria-label="港口时间"><time>17:30</time></div></div>
@@ -137,9 +140,9 @@ function oval(x,y,z,w,h,d,k,m=0,n=10,steps=6){
  if(j>0){let p=b+j*n+i,q=b+j*n+(i+1)%n;idx.push(p-n,p,q,q,q-n,p-n)}
  }}
 function ring(x,y,z,r,th,k,m=0,n=14){for(let i=0;i<n;i++){let t=i*TAU/n,q=(i+1)*TAU/n;line([x+r*cos(t),y+r*sin(t),z],[x+r*cos(q),y+r*sin(q),z],th,k,m)}}
-function railing(a,b,spacing=1.8,h=1,k=0x929797){
+function railing(a,b,spacing=1.8,h=1,k=0x929797,continues=false){
  const n=Math.ceil(hypot(...sub(b,a))/spacing);
- for(let i=0;i<=n;i++){let p=lerp(a,b,i/n);line(p,add(p,[0,h,0]),.047,k)}
+ for(let i=0;i<n+(continues?0:1);i++){let p=lerp(a,b,i/n);line(p,add(p,[0,h,0]),.047,k)}
  for(let v of [.48,1])line(add(a,[0,h*v,0]),add(b,[0,h*v,0]),.038,k)
 }
 function lamp(x,y,z,size=2,c=0xffb358){lights.push({p:point(M,[x,y,z]),size,c:color(c),batch})}
@@ -154,12 +157,22 @@ const steel=0x959fa2,light=0xbac1be,dark=0x343d45,black=0x202930,brass=0xbb9054,
 // A sculpted maritime miniature. The hull uses a continuous loft with a rising sheer.
 const D=6.12,offsetZ=16,slate=0x46525b,deckRim=0x6a7579,silver=0xadb5b4;
 function width(x){
- const knots=[[-105,.01],[-102,.81],[-99,1.68],[-90,3.9],[-80,6.35],[-65,9.1],[-48,10.7],[-30,11.25],[-7,11.44],[29,11.25],[50,10.72],[69,9.7],[84,8],[95,5.9],[101,4.2],[103.8,2.42],[104.63,1.25],[104.8,.012]];
+ const knots=[[-105,.015],[-102,.74],[-98,1.69],[-90,3.12],[-81,4.84],[-71,6.57],[-58.6,8.47],[-48.3,9.43],[-38,10.05],[-30,10.51],[-15,10.94],[0,10.97],[16,10.93],[31,10.68],[41,10.41],[53,9.97],[62,9.36],[72,8.46],[81,7.22],[94,5.17],[101,3.38],[103.8,1.99],[104.64,.95],[104.8,.013]];
  for(let i=1;i<knots.length;i++){let [a,h]=knots[i-1],[b,k]=knots[i];if(x<=b){let u=knots[max(0,i-2)],v=knots[min(i+1,knots.length-1)],t=clamp((x-a)/(b-a));
- return .955*(mix(h,k,smooth(t))+t*(1-t)*(b-a)*((1-t)*(k-u[1])/(b-u[0])-t*(v[1]-h)/(v[0]-a)))}}return .1
+ return (mix(h,k,smooth(t))+t*(1-t)*(b-a)*((1-t)*(k-u[1])/(b-u[0])-t*(v[1]-h)/(v[0]-a)))}}return .1
 }
 // One level weather deck, with only a subtle upturn at the stem.
 function sheer(x){return D+2.39*pow(max(0,(-x-62)/43),2.23)}
+// Convert the artist's overhead silhouette into scene coordinates. Its
+// orientation is opposite to that of the lower profile in the same plate.
+const planX=u=>mix(104.8,-105,(u-37)/(1487-37));
+const planZ=v=>abs(522-v)*.1447;
+const drawing={
+ crown:[1166,1095,405,333].map(planX),bridge:planX(913),smoke:planX(822),
+ hangar:planX(744),float:planX(677),mast:planX(629),fore:planX(881),
+ wings:[[969,463],[675,459.5],[545.5,464]].map(([u,v])=>[planX(u),planZ(v)]),
+ stripes:[[889,455.5],[617,458]].map(([u,v])=>[planX(u),planZ(v)])
+};
 const hawsers=[[-87,0],[-81,2],[-73,1],[71,24],[81,23],[87,25]];
 function hull(){
  const heights=[-8.4,-7.8,-6.6,-5,-2,-.78,.48,.7,2.35,4.4,5.2,5.35];
@@ -195,24 +208,44 @@ function hull(){
  rod(add(p,scale(n,-.11)),l,.196,0x505e63,0,9);rod(l,add(l,scale(n,.038)),.14,black,R()<.11?7:0,9)
  }
  }
- for(let x of [-91,-87,-81,-73,-66,-54,-41,-23,-3,14,27,41,57,71,81,87,96,100]){let z=s*(width(x)-.91),y=sheer(x);
+ for(let x of [-89.9,-87,-81,-73,-66,-54,-41,-25,-3,15.93,27,41,57,71,81,87,96,100]){let z=s*(width(x)-.91),y=sheer(x);
  box(x,y+.15,z,1.6,.28,.8,dark);
  for(let d of both)cyl(x+.42*d,y+.49,z,.19,.65,dark,0,7);
  }
- at(pose(-91.99,5.67,s*(width(-92.8)+.12),-.235*s),()=>{
+ at(pose(-91.99,5.67,s*(width(-92.65)+.14),-.183*s),()=>{
  let p=[0,0,0];ring(...p,.59,.14,black);
  line(add(p,[.5,.32,0]),add(p,[-.5,-1.69,0]),.23,black);
  line(add(p,[-1.55,-.9,0]),add(p,[-.5,-1.69,0]),.19,black);
  line(add(p,[.8,-1.55,0]),add(p,[-.5,-1.69,0]),.19,black);
  });
  for(let i=0;i<35;i++){
- let x=-98+i*.44,z=s*(1.06+.006*i);
+ let x=-97.45+i*.412,z=s*(.89+.009*i);
  at(pose(x,sheer(x)+.14,z,0,0,i%2?.79:-.79),()=>ring(0,0,0,.214,.061,black,0,7))
  }
  }
+ // A low, bent breakwater, chain guides and small covers on the exposed decks.
+ for(let s of both){
+  for(let [a,b] of [[[-71.1,0],[-68.95,4.23]],[[-68.95,4.23],[-68.51,5.36]]]){
+   const p=t=>[mix(a[0],b[0],t),sheer(mix(a[0],b[0],t))-.037,s*mix(a[1],b[1],t)];
+   const top=t=>add(p(t),[.085,.79,0]);
+   quad(p(0),p(1),top(1),top(0),0x727f83);
+   line(top(0),top(1),.063,light);
+   for(let j=s<0&&a[1]===0?1:0;j<3;j++)line(top(j/3),add(p(j/3),[.71,0,0]),.069,slate)
+  }
+  for(let x of [-96.23,-89.5,-84.9]){
+   let z=s*(.89+.009*(x+97.45)/.412),y=sheer(x);
+   box(x,y+.082,z,.86,.184,.87,deckRim);
+   for(let t of both)cyl(x,y+.235,z+.354*t,.121,.284,dark,0,8)
+  }
+  for(let x of [-77.22,66.15,80.31]){
+   let z=s*(width(x)*.63),y=sheer(x);
+   terrace(x,y-.019,z,1.65,1.09,.24,deckRim,steel,false,.42);
+   for(let t of both)box(x+.43*t,y+.257,z,.092,.088,.71,light)
+  }
+ }
  for(let x of [-83,-79,92,96])for(let s of both){
  cyl(x,sheer(x)+.42,1.28*s,.68,.8,steel);cyl(x,sheer(x)+.87,1.28*s,.8,.22,dark)}
- for(let x of [-75,-71,77,83,88]){let y=sheer(x);box(x,y+.18,0,2.22,.42,2.12,steel);
+ for(let x of [-74.65,73.42,82.56,88]){let y=sheer(x);box(x,y+.18,0,2.22,.42,2.12,steel);
  for(let j=0;j<6;j++)box(x-.87+.33*j,y+.418,0,.19,.076,1.65,slate)}
  for(let s of both){let x=s<0?-104:104;line([x,sheer(x),0],[x,sheer(x)+(s<0?5:7),0],.115,steel);cable([x,sheer(x)+4.6,0],[x-5*s,sheer(x-5*s),0],.1)}
 }
@@ -238,10 +271,10 @@ function deckhouse(x,y,z,w,h,d,windows=1,k=steel){
 // Static, faceted silhouettes modelled from the supplied profile and photographs.
 function silhouettes(){
  for(let s of both)for(let high of [false,true]){
- const x=s<0?(high?-47.8:-59.45):(high?51.22:63.24),y=D+(high?3.46:.65);
- at(pose(x,y,0,s>0?PI:0),()=>{
+ const x=drawing.crown[s<0?(high?1:0):(high?2:3)],y=D+(high?3.31:.56);
+ at(mul(pose(x,y,0,s>0?PI:0),[.978,0,0,0,0,.967,0,0,0,0,.868,0,0,0,0,1]),()=>{
  if(high){
-  terrace(1.99,-3.48,0,12.35,8.37,3.15,0x839197,deckRim,false,.55,.98);
+  terrace(1.99,-3.48,0,12.35,8.37,3.15,0x839197,deckRim,false,.62,.98,18);
   terrace(1.94,-.57,0,12.48,8.47,.29,silver,slate,false,.55)
  }
  cyl(0,high?-.39:-.45,0,3.88,high?.52:.55,0x818f96,0,28);
@@ -253,7 +286,7 @@ function silhouettes(){
  const low=i=>[B[i][0],0,B[i][1]];
  for(let i=0;i<8;i++){
   let j=(i+1)%8;
-  quad(low(i),E[i],E[j],low(j),i===7?0xadb6b6:0x99a5a9);
+  quad(low(i),E[i],E[j],low(j),i===7?0xa6b0b2:0x98a4aa,18);
   tri([0,0,0],low(i),low(j),dark);
   tri(E[i],T[i],T[j],0x414f59);tri(E[i],T[j],E[j],0x414f59);
   tri([1.25,3.26,0],T[i],T[j],0x3b4953,0,[0,1,0]);
@@ -263,6 +296,13 @@ function silhouettes(){
  }
  for(let v of both){
   let z=1.31*v;
+  if(high){
+   for(let j=-1;j<3;j++){
+    let a=[.31+j*1.34,-1.67,4.14*v];
+    rod(a,add(a,[0,0,.117*v]),.153,black,0,8)
+   }
+   line([-1.57,-2.61,4.19*v],[3.85,-2.61,4.19*v],.066,slate)
+  }
   at(pose(-4.17,1.18,z,0,-.125),()=>{
    box(0,.14,0,.31,1.82,1.25,deckRim);
    box(-.126,.27,0,.16,1.36,1.07,0x222d34);
@@ -281,7 +321,7 @@ function silhouettes(){
   rod(pt(8.5),pt(8.64),.155,slate,0,10);rod(pt(8.635),pt(8.665),.115,black,0,10);
   box(-4.15,1.51,2.32*v,.28,.21,.56,slate);box(-4.25,1.69,2.32*v,.27,.074,.63,light);
   box(2.75,3.277,1.4*v,.96,.12,.97,deckRim);
-  line([2.51,3.398,1.4*v],[2.97,3.398,1.4*v],.049,silver);
+  line([2.51,3.352,1.4*v],[2.97,3.352,1.4*v],.049,silver);
   if(high){
    terrace(2.34,1.69,3.78*v,2.46,2.18,1.32,steel,slate,false,.44,.89);
    box(1.196,2.32,4.24*v,.2,.61,.73,black)
@@ -300,7 +340,7 @@ function terrace(x,y,z,w,d,h,k=steel,top=slate,rail=false,clip=.2,taper=1,paint=
  const P=(i,t)=>[x+p[i%8][0]*(t?taper:1),y+h*t,z+p[i%8][1]*(t?taper:1)];
  for(let i=0;i<8;i++){let u=P(i,1),v=P(i+1,1);
  quad(P(i,0),u,v,P(i+1,0),k,paint);tri([x,y+h,z],u,v,top,0,[0,1,0]);tri([x,y,z],P(i+1,0),P(i,0),deckRim,0,[0,-1,0]);
- if(rail)railing(u,v,1.5,.8,silver)}
+ if(rail)railing(u,v,1.5,.8,silver,true)}
 }
 function lookout(x,y,z,r){
  cyl(x,y+.58,z,r*.63,1.16,deckRim,0,12);
@@ -314,7 +354,7 @@ function grille(x,y,z,w,h){
 }
 function stack(){
  // Upright obround trunk, rolled lip and a separate swept-back hood.
- const N=40,cx=-8.53;
+ const N=40,cx=drawing.smoke;
  function row(y,rx,rz,slope=0,shift=0){
   const curve=a=>Math.sign(a)*pow(abs(a),.71);
   return Array.from({length:N},(_,i)=>{
@@ -354,23 +394,107 @@ function stack(){
  }
  ladder(-3.43,13.57,0,15,slate)
 }
+
+
+// Half-breadths let each gallery follow its own perimeter. The chamfered
+// cut-outs, wings and rounded ends deliberately break the symmetry in profile.
+function rimPath(rows,y){
+ return rows.map(([x,z])=>[x,y,-z]).concat(rows.slice().reverse().map(([x,z])=>[x,y,z]))
+}
+function raised(rows,y,h,k=steel,roof=slate,guard=0,coat=18){
+ const low=rimPath(rows,y),up=rimPath(rows,y+h);
+ for(let i=0;i<up.length;i++){
+  let j=(i+1)%up.length;
+  quad(low[i],up[i],up[j],low[j],k,coat);
+  if(guard)railing(up[i],up[j],1.6,guard,silver,true)
+ }
+ for(let i=0;i<rows.length-1;i++){
+  let j=up.length-1-i;
+  quad(up[i],up[i+1],up[j-1],up[j],roof,0,[0,1,0]);
+  quad(low[i],low[j],low[j-1],low[i+1],slate,0,[0,-1,0])
+ }
+}
+function ribbon(rows,y,height=.52){
+ let path=rimPath(rows,y);
+ for(let i=0;i<path.length;i++){
+  let a=path[i],b=path[(i+1)%path.length],n=Math.max(1,Math.round(hypot(...sub(a,b))/.97));
+  let normal=scale(unit(cross([0,1,0],sub(b,a))),.046);
+  for(let j=0;j<n;j++){
+   let u=add(lerp(a,b,(j+.119)/n),normal),v=add(lerp(a,b,(j+.881)/n),normal);
+   quad(u,add(u,[0,height,0]),add(v,[0,height,0]),v,0x25363c,(i*11+j)%9===2?7:9);
+   line(add(u,[0,height+.032,0]),add(v,[0,height+.032,0]),.041,slate)
+  }
+ }
+}
+function steps(x,y,z,u,v,w=.94){
+ let n=Math.ceil(abs(v-y)/.24),p=t=>[mix(x,u,t),mix(y,v,t),z];
+ for(let i=0;i<n;i++){
+  let a=p((i+.65)/n);box(...a,abs(x-u)/n+.072,.083,w,silver)
+ }
+ for(let s of both){
+  let offset=[0,0,w*.49*s],a=add(p(0),offset),b=add(p(1),offset);
+  line(a,b,.094,deckRim);railing(a,b,1.73,.75,silver)
+ }
+}
+function hatch(x,y,z,s){
+ at(pose(x,y,z),()=>{
+  box(0,1.09,s*.018,1.11,2.02,.099,slate);
+  terrace(0,.14,s*.089,.974,.105,1.89,steel,deckRim,false,.4);
+  for(let j of [.46,1.65])box(.47,j,s*.144,.14,.26,.104,light);
+  rod([0,1.58,.128*s],[0,1.58,.189*s],.185,black,0,9);
+  line([-.36,.93,.18*s],[-.1,.93,.18*s],.055,deckRim)
+ })
+}
+function edgeRound(x,y,z,r,k=deckRim){
+ for(let i=0;i<16;i++){
+  let p=a=>[x+r*cos(a*PI/8),y,z+r*sin(a*PI/8)];
+  line(p(i),p(i+1),.054,k)
+ }
+}
+function globe(x,y,z,s){
+ // Raised collars, recessed dark slit and a shallow cap instead of a bare sphere.
+ cyl(x,y+.41,z,1.56,.86,deckRim,0,18,1.88);
+ cyl(x,y+.96,z,1.98,.39,0x657279,0,20);
+ cyl(x,y+1.68,z,2.03,1.11,steel,18,20,2.09);
+ oval(x,y+2.17,z,2.07,1.43,2.07,0x9da9ad,18,22,10);
+ edgeRound(x,y+1.25,z,2.06);edgeRound(x,y+2.19,z,2.09,slate);
+ terrace(x+.04,y+3.43,z,1.47,1.64,.28,silver,deckRim,false,.58);
+ terrace(x,y+2.14,z+1.64*s,1.27,1.18,.82,steel,slate,false,.32,.82);
+ box(x,y+2.61,z+2.173*s,.86,.31,.1,dark);
+ for(let d of both)line([x+.61*d,y+2.43,z+2.11*s],[x+.61*d,y+3.23,z+1.28*s],.062,light)
+}
+function stairSides(){
+ // Slim boarding stairs on the weather side of the hull, stowed at anchor.
+ for(let s of both)for(let [x,dir] of [[-42.15,-1],[49.46,1]]){
+  let tip=x+dir*3.1,atZ=(width(x)+.55)*s;
+  terrace(x,D-.32,atZ,1.52,1.53,.28,silver,slate,false,.29);
+  terrace(tip,1.53,atZ,1.41,1.19,.2,steel,slate,false,.21);
+  steps(x,D-.06,atZ,tip,1.746,.88);
+  for(let a of both)line([tip+.44*a,1.6,atZ],[tip+.44*a,1.57,(width(tip)-.42)*s],.104,slate);
+  for(let a of both){
+   line([x+.5*a,D-.2,atZ],[x+.5*a,D+1.15,atZ],.062,deckRim);
+   line([x+.5*a,D+.72,atZ],[tip+.41*a,1.7,atZ+.47*a],.046,slate)
+  }
+ }
+}
+
 function launch(x,y,z,s,l=1){
  at(pose(x,y,z),()=>{
  let row=(h,w)=>Array.from({length:16},(_,i)=>{let a=i*TAU/16;return [l*4.68*cos(a),h+.22*cos(a)**4,w*sin(a)*(1+.21*cos(a))]});
  let a=row(-.69,.57),b=row(.36,1.31),c=row(.43,1.08);
- for(let i=0;i<16;i++){let j=(i+1)%16;tri([0,-.69,0],a[i],a[j],slate);quad(a[i],b[i],b[j],a[j],0x635140);
- quad(b[i],b[j],c[j],c[i],white);tri([0,.323,0],c[i],c[j],0x705238,0,[0,1,0]);
+ for(let i=0;i<16;i++){let j=(i+1)%16;tri([0,-.69,0],a[i],a[j],slate);quad(a[i],b[i],b[j],a[j],0x664235);
+ quad(b[i],b[j],c[j],c[i],white);tri([0,.323,0],c[i],c[j],0x794f34,0,[0,1,0]);
  line(b[i],b[j],.074,white)}
  if(l>.95){box(.38,.72,0,4,.73,1.79,white);box(-.94,1.14,0,1.58,.65,1.69,slate);box(-.94,1.48,0,1.79,.14,1.89,white)}
  else for(let j=-2;j<=2;j++)box(j*1.05,.49,0,.27,.1,1.7,teak);
  for(let t of both){let a=[l*t*2.67,8.86-y,-1.35*s],b=[a[0],1.31,-1.35*s],c=[a[0],1.64,0];
- line(a,b,.136,steel);
- let beam=[a[0],-.83,.94*s];line([a[0],8.93-y,0],beam,.125,deckRim);line(a,beam,.116,steel);line([a[0],-.83,-1.35*s],beam,.134,silver);
+ line(a,b,.111,steel);
+ let beam=[a[0],-.83,.94*s];line([a[0],8.89-y,-.94*s],beam,.125,deckRim);line(a,beam,.116,steel);line([a[0],-.83,-1.35*s],beam,.134,silver);
  line(b,c,.16,silver);line(c,[c[0],.41,0],.049);box(a[0],-.707,0,.42,.34,2.65,dark)}
  })
 }
 function jib(s){
- const x=7.46,z=8.71*s,y=9.72,p=[x,y,z],q=[-8.17,18.53,6.33*s],d=[.56,.96,0];
+ const x=planX(710),z=8.72*s,y=9.72,p=[x,y,z],q=[-8.17,18.53,6.33*s],d=[.56,.96,0];
  cyl(x,7.77,z,.671,3.4,deckRim,0,12,.56);
  terrace(x,8.71,z,3.1,2.69,.24,silver,slate,true,.61);cyl(x,9.36,z,.8,.92,steel,0,12);
  const rung=(t,b)=>add(lerp(p,q,t),[0,0,b*(.72-.42*t)]);
@@ -384,148 +508,322 @@ function jib(s){
    line(rung(j%2?t:u,b),spine(j%2?u:t,b),.047,steel);
    if(b>0){line(spine(t,-1),spine(t,1),.057,steel);line(rung(t,-1),rung(t,1),.064,deckRim)}
   }
-  let a=[9.07,12.84,z+b*.55];
+  for(let j=0;j<12;j++){
+   let a=j/12,c=(j+1)/12;
+   if(j<4||j>9)quad(rung(a,b),rung(c,b),spine(c,b),spine(a,b),j<4?0x74858c:0x97a4a8,18)
+  }
+  let a=[8.82,12.84,z+b*.55];
   line(rung(0,b),a,.123,light);
-  line([9.72,D,z+b*.55],a,.13,steel);line(a,spine(1,b),.051,dark)
+  line([9.11,D,z+b*.55],a,.13,steel);line(a,spine(1,b),.051,dark)
  }
+ box(x-.19,9.63,z,1.98,1.18,1.58,deckRim);
+ for(let t of [.12,.54,.93])line(spine(t,1),spine(t,-1),.12,steel);
+ rod([8.39,9.42,z-.78],[8.39,9.42,z+.78],.49,0x464f54,0,12);
+ for(let i of [-1,1])line([x+.1,10.06,z+.54*i],[-8.55,19.7,3.54*s+.39*i],.048,dark);
  rod(rung(1,-1),rung(1,1),.29,slate,0,10);
  line(q,add(q,[0,-4.19,0]),.059,black);
  box(q[0],q[1]-4.19,q[2],.44,.51,.34,deckRim);ring(q[0],q[1]-4.57,q[2],.23,.055,dark,0,9)
 }
+
 function floatplane(){
- at(pose(13.02,15.78,0,0),()=>{
- const green=0x465947,belly=0x94a9ab;
- oval(0,0,0,4.52,.68,.67,green,0,14,7);
- rod([-4.48,0,0],[-3.13,0,0],.79,0x444f48,0,14,.725);
- oval(-4.64,.01,0,.39,.39,.39,slate);
- for(let i=0;i<3;i++)at(pose(-4.93,0,0,0,0,i*TAU/3+.23),()=>oval(0,.71,0,.068,.75,.115,dark,0,6,3));
- for(let s of both){
- let a=[-1.94,.04,s*.24],b=[-.94,.18,6.03*s],c=[.52,.18,6.03*s],d=[.92,.03,s*.29];
- quad(a,b,c,d,green,0,[0,1,0]);quad(add(a,[0,-.17,0]),add(b,[0,-.13,0]),add(c,[0,-.13,0]),add(d,[0,-.17,0]),belly,0,[0,-1,0]);line(a,b,.102,green);line(c,d,.081,green);
- oval(3.55,.18,s*1.1,.94,.13,1.54,green,0,8,4);
- oval(-.79,-1.69,1.63*s,3.54,.35,.37,belly,0,9,5);
- for(let x of [-1.6,.65]){line([x,0,s*.31],[x,-1.52,s*1.63],.097,slate);line([x,.07,s*3.48],[x,-1.52,s*1.63],.071,dark)}
+ const green=0x485e4e,top=0x344e42,belly=0x9bb0af;
+ const c=drawing.float+.19;
+ at(pose(c,16.04,0),()=>{
+ // Curved fuselage and floats narrowed into a tail. Station rings have
+ // independent height and beam so the silhouette reads well from above too.
+ function shell(stations,z,k,two=false){
+  const n=12;
+  let row=([x,y,r,b])=>Array.from({length:n},(_,i)=>[x,y+cos(i*TAU/n)*r,z+sin(i*TAU/n)*b]);
+  for(let j=1;j<stations.length;j++){
+   let p=row(stations[j-1]),q=row(stations[j]);
+   for(let i=0;i<n;i++){
+    let h=(i+1)%n,col=two&&i>=4&&i<8?belly:k;
+    quad(p[i],p[h],q[h],q[i],col)
+   }
+  }
  }
- oval(3.98,.83,0,.67,1.17,.145,green,0,8,5);oval(-.87,.63,0,1.62,.49,.51,0x263e48,9,10,5);
- for(let x of [-1.92,-1.11,-.31])at(pose(x,.65,0,PI/2),()=>ring(0,0,0,.48,.062,green,0,8))
+ shell([[-3.58,0,.71,.69],[-2.73,0,.72,.69],[-1.46,.03,.75,.64],[.15,.07,.67,.55],[2.46,.24,.4,.33],[4.35,.37,.134,.127],[4.64,.38,.01,.01]],0,green,true);
+ rod([-4.24,0,0],[-3.34,0,0],.764,top,0,18,.78);
+ rod([-4.28,0,0],[-4.21,0,0],.72,0x233131,0,18);
+ oval(-4.36,.01,0,.324,.266,.266,green);
+ for(let i=0;i<3;i++)at(pose(-4.43,0,0,0,0,i*TAU/3+.84),()=>{
+  oval(0,.79,0,.062,.678,.104,black,0,7,5);
+  box(0,1.411,0,.09,.10,.096,0xd7b968)
+ });
+ // Glazed canopy over a low coaming.
+ const rails=[[-2.21,.67,.43],[-1.86,1.09,.41],[-1.18,1.16,.42],[-.45,1.15,.43],[.3,1,.39],[.94,.67,.338]];
+ for(let i=0;i<rails.length-1;i++){
+  let p=(j,k)=>[rails[j][0],.51+(rails[j][1]-.51)*cos(k*PI/6),rails[j][2]*sin(k*PI/6)];
+  for(let k=-3;k<3;k++){
+   quad(p(i,k),p(i,k+1),p(i+1,k+1),p(i+1,k),0x2d4751,9);
+   line(p(i,k),p(i,k+1),.036,green)
+  }
+  for(let k of [-2,0,2])line(p(i,k),p(i+1,k),.028,top)
+ }
+ line([-1.95,1.03,0],[-1.97,1.59,0],.047,dark);
+ line([-1.97,1.58,0],[4.23,1.83,0],.023,slate);
+ for(let s of both){
+  let outline=[[-2.04,.53],[-1.86,2.19],[-1.12,5.88],[-.76,6.19],[.36,6.17],[.58,5.78],[.77,2.11],[1.01,.5]];
+  const p=(i,h=0)=>[outline[i][0],.028+.03*outline[i][1]+h,outline[i][1]*s];
+  for(let i=0;i<8;i++){
+   let j=(i+1)%8;
+   tri([-.53,.22,3.44*s],p(i),p(j),i<4?green:top,0,[0,1,0]);
+   tri([-.51,0,3.44*s],p(j,-.113),p(i,-.113),belly,0,[0,-1,0]);
+   quad(p(i),p(j),p(j,-.113),p(i,-.113),top)
+  }
+  line([.45,.179,s*2.21],[.33,.265,s*5.77],.036,slate);
+  oval(3.73,.43,s*1.09,.92,.086,1.28,top,0,12,5);
+  shell([[-4.31,-1.43,.01,.016],[-3.74,-1.54,.24,.241],[-2.47,-1.59,.373,.39],[.09,-1.57,.41,.379],[.14,-1.49,.297,.367],[2.39,-1.45,.15,.167],[2.71,-1.44,.01,.014]],s*1.62,belly);
+  for(let x of [-1.83,.27]){
+   line([x,-.4,s*.31],[x,-1.35,s*1.62],.084,green);
+   line([x,-.02,s*3.47],[x,-1.35,s*1.62],.062,slate)
+  }
+  line([-1.89,-1.53,s*1.62],[.27,-.12,s*3.44],.035,slate)
+ }
+ for(let s of both){
+  let p=[[2.71,.44],[3.92,1.94],[4.47,1.91],[4.64,.41]].map(([x,y])=>[x,y,.085*s]);
+  quad(...p,green);line(p[0],p[1],.084,top);line(p[1],p[2],.081,top);line(p[2],p[3],.078,green);
+  line([4.16,1.89,.093*s],[4.33,.41,.093*s],.029,slate)
+ }
  })
 }
+function airDeck(){
+ const x=drawing.hangar;
+ // A low, barrel-vaulted shed with side louvres and a recessed aft shutter.
+ terrace(x,8.89,0,11.98,13.01,3.57,steel,deckRim,false,.071,1,18);
+ const f=x-6.057,b=x+6.074;
+ const pt=(u,j)=>[u,12.45+.55*sin(j*PI/14),-6.71*cos(j*PI/14)];
+ for(let i=0;i<14;i++){
+  quad(pt(f,i),pt(f,i+1),pt(b,i+1),pt(b,i),0x566472);
+  for(let e of [f,b])tri([e,12.42,0],pt(e,i),pt(e,i+1),steel);
+  if(i%2===0)line(pt(f,i),pt(b,i),.056,deckRim)
+ }
+ for(let i=0;i<3;i++){
+  let a=x+(i-1)*4;
+  for(let j=0;j<14;j++)line(pt(a,j),pt(a,j+1),.044,0x738087)
+ }
+ box(x+6,10.57,0,.18,3.15,8.71,slate);
+ for(let j=0;j<10;j++)box(x+6.1,9.17+.304*j,0,.103,.236,8.44,deckRim);
+ for(let s of both){
+  let z=s*6.55;
+  for(let j=0;j<3;j++){
+   let u=x-3.67+3.67*j;
+   box(u,10.84,z,3.16,1.37,.17,dark);
+   for(let k=0;k<5;k++)box(u,10.31+.261*k,z+.1*s,3.04,.126,.16,deckRim)
+  }
+  box(x,11.9,z+.126*s,11.97,.19,.54,light);
+  railing([f,12.45,6.71*s],[b,12.45,6.71*s],1.54,.74);
+  ladder(b+.05,8.94,5.31*s,9);
+  jib(s)
+ }
+ // Centreline cradle: a narrow open spine with visible sky between braces.
+ const C=drawing.float-.72, u=C-7.12, v=C+6.47;
+ cyl(C+.29,10.75,0,2.04,3.63,steel,18,16,2.32);
+ cyl(C+.29,12.77,0,2.37,.57,slate,0,16);
+ cyl(C+.29,13.13,0,2.08,.37,deckRim,0,16);
+ for(let s of both){
+  let z=.547*s;
+  for(let h of [13.32,13.93])box((u+v)/2,h,z,v-u,.13,.128,steel);
+  for(let j=0;j<16;j++){
+   let a=mix(u,v,j/16),b=mix(u,v,(j+1)/16);
+   line([a,13.32,z],[a,13.93,z],.056,dark);
+   line([a,j%2?13.33:13.93,z],[b,j%2?13.93:13.33,z],.061,deckRim);
+   if(s===1)line([a,13.89,-.547],[a,13.89,.547],.057,steel)
+  }
+  line([v,13.32,z],[v,13.93,z],.058,deckRim);
+  if(s>0)line([v,13.9,-.55],[v,13.9,.55],.064,silver);
+  for(let u of [C-.72,C+1.14]){
+   if(s>0)box(u,14.06,0,.28,.19,3.88,deckRim);
+   box(u,14.19,1.62*s,.33,.19,.74,steel)
+  }
+  line([C+.25,11.31,1.3*s],[C+5.11,13.3,z],.084,slate)
+ }
+ floatplane()
+}
+
 function ladder(x,y,z,n,k=light){
  for(let s of both)line([x,y,z+.42*s],[x,y+n*.4,z+.42*s],.057,k);
  for(let i=0;i<n;i++)line([x,y+.4*i,z-.42],[x,y+.4*i,z+.42],.037,k)
 }
+
 function bridge(){
- terrace(-32.86,8.93,0,18.88,10.33,2.63,steel,deckRim,false,.61,.985);
- terrace(-32.9,11.46,0,19.12,10.6,.32,silver,slate,true,.61);
- deckhouse(-33.69,11.78,0,10.52,2.12,8.22);
- terrace(-33.59,13.87,0,11.14,8.87,.39,light,slate,true,.56);
- cyl(-34.18,14.65,0,2.31,.86,deckRim,0,20,2.07);
+ // Long low forward shoulders and a separate rounded projecting gallery.
+ const base=[[-42.49,1.13],[-41.87,2.11],[-39.85,3.41],[-37.61,4.79],[-34.42,5.17],[-31.81,5.17],[-29.39,4.18],[-24.53,4.18],[-23.79,3.53]];
+ const brow=[[-42.86,1.35],[-42.27,2.56],[-40.07,4.24],[-37.79,5.03],[-37.17,6.51],[-31.05,6.51],[-30.13,5.43],[-26.08,4.37],[-24.14,4.03]];
+ raised(base,8.86,2.96,0x909ea4,slate);
+ raised(brow,11.71,.36,steel,0x7d8787,.77);
+ const low=[[-41.38,1.28],[-40.86,2.54],[-39.25,3.43],[-37.32,3.73],[-35.73,3.72],[-34.41,3.2],[-30.15,2.93],[-28.98,2.04]];
+ raised(low,12.04,1.98,steel,deckRim);
+ ribbon(low,13.22,.46);
+ const wing=[[-42.17,1.47],[-41.61,2.87],[-39.07,3.93],[-35.25,4.22],[-34.28,5.47],[-30.07,5.47],[-29.21,4.11],[-27.04,3.78],[-26.5,3.38]];
+ raised(wing,13.98,.36,steel,slate,.78);
+ cyl(-36.68,14.77,0,2.31,.94,deckRim,0,22,2.02);
+ cyl(-36.68,15.36,0,2.19,.32,silver,0,20);
+ terrace(-36.52,15.52,0,2.84,3.66,.99,steel,deckRim,false,.51,.88);
+ box(-36.78,16.11,0,1.07,.67,7.08,0xa6b0b2);
  for(let s of both){
-  let z=3.56*s;
-  for(let i=0;i<4;i++)line([-37.41+1.22*i,11.8,z],[-37.41+1.22*i,12.51,4.17*s],.077,deckRim)
+  box(-36.78,16.14,s*3.48,1.23,.82,.74,slate);
+  for(let x of [-36.72,-34.68,-32.59]){
+   box(x,12.512,6.25*s,1.35,.83,.096,0x879398,18);
+   line([x,9.13,4.78*s],[x,11.79,6.27*s],.082,deckRim);
+   line([x,11.91,s*6.28],[x,13.06,s*6.28],.056,light)
+  }
+  for(let x of [-37.13,-35.37,-33.61,-32.08]){
+   let z=5.19*s;
+   rod([x,10.36,z-.16*s],[x,10.36,z+.063*s],.178,0x27333a,0,10)
+  }
+  for(let x of [-32.98,-31.28]){
+   cyl(x,14.68,4.15*s,.39,.71,deckRim);
+   box(x,15.16,4.15*s,1.24,.52,.74,steel);
+   rod([x-.57,15.2,4.15*s],[x-.71,15.2,4.15*s],.18,slate)
+  }
+  steps(-29.03,12.08,s*4.15,-31.44,14.34,.77)
  }
- lookout(-34.22,15.04,0,1.68);
- terrace(-21.6,8.89,0,11.72,10.08,5.97,0x87969c,slate,false,.53,.76,18);
- terrace(-21.71,14.44,0,12.02,11.73,.44,light,slate,true,.54);
- terrace(-22.08,14.82,0,7.28,7.07,12.43,steel,slate,false,.47,.79,18);
- terrace(-21.8,16.17,0,11.11,14.04,.4,steel,slate,true,.5);
- terrace(-21.59,16.63,0,9.92,12.92,1.19,steel,slate,false,.56,.97,18);
- deckhouse(-23.07,19.83,0,8.12,1.83,8.88,2);
- terrace(-22.44,19.43,0,10.12,11.91,.46,light,slate,true,.51);
- terrace(-22.66,21.57,0,9.48,10.77,.35,silver,slate,true,.42);
- terrace(-21.91,23.26,0,7.24,8.8,.3,light,slate,true,.37);
- terrace(-21.98,26.69,0,7.13,7.63,.54,steel,slate,true,.53);
- deckhouse(-21.96,27.17,0,5.11,1.32,5.11,2);
- cyl(-22,28.81,0,2.17,.52,slate,0,16);
- lookout(-22,28.91,0,1.77);box(-22.07,30.43,0,1.58,.95,8.25,steel);
- grille(-23.53,31.44,0,4.22,1.72);
+ // The tall core is offset aft. Three distinct bridge decks step forward
+ // and a broad open wing crosses the tower high above the small balcony.
+ const foot=[[-28.11,1.31],[-26.92,3.09],[-24.65,4.38],[-19.12,4.38],[-17.98,3.33],[-15.89,3.29],[-15.61,2.89]];
+ raised(foot,8.94,6.83,0x8b9a9f,slate);
+ const bridgeFoot=[[-28.38,1.92],[-27.1,3.64],[-24.89,4.54],[-18.37,4.54],[-17.56,3.48],[-15.69,3.45]];
+ raised(bridgeFoot,15.58,.37,steel,slate,.83);
+ terrace(-21.13,15.85,0,5.67,5.64,12.07,steel,slate,false,.31,.691,18);
+ const wheelhouse=[[-27.76,1.51],[-27.4,2.53],[-26.35,3.23],[-21.23,3.38],[-19.81,2.62],[-17.62,2.62]];
+ raised(wheelhouse,15.93,1.63,steel,deckRim);
+ const walk=[[-28.27,1.49],[-27.86,2.91],[-26.84,3.82],[-25.36,4.01],[-24.36,6.99],[-20.58,7.28],[-19.41,6.27],[-19.11,4.22],[-16.03,3.49],[-15.78,2.84]];
+ raised(walk,17.47,.35,0xa1abaf,slate);
+ const glass=[[-27.69,1.44],[-27.27,2.61],[-26.08,3.24],[-21.41,3.32],[-20.13,2.71],[-18.87,2.67]];
+ raised(glass,17.78,1.56);
+ ribbon(glass,18.46,.58);
+ let visor=glass.map(([x,w])=>[x-.08,w+.16]);
+ raised(visor,19.32,.19,deckRim,slate,0,0);
+ for(let i=0;i<walk.length-1;i++)for(let s of both){
+  let P=j=>[walk[j][0],17.81,s*walk[j][1]];
+  const a=P(i),b=P(i+1);
+  quad(a,b,add(b,[0,.98,0]),add(a,[0,.98,0]),0x98a6ab,18);
+  line(add(a,[0,.99,0]),add(b,[0,.99,0]),.062,light)
+ }
+ box(-28.26,18.28,0,.126,.99,3,steel,18);
+ const ledge=[[-27.67,.71],[-27.39,1.56],[-26.69,2.11],[-25.81,2.27],[-22.68,2.26],[-22.15,1.91]];
+ raised(ledge,21.54,.29,steel,slate,.77);
+ terrace(-24.43,19.46,0,2.73,3.08,2.11,steel,deckRim,false,.47,.89,18);
+ cyl(-25.93,22.12,0,.63,.67,deckRim,0,14);
+ rod([-25.46,22.97,0],[-26.84,23.33,0],.72,steel,0,18,.86);
+ rod([-26.84,23.33,0],[-26.97,23.365,0],.745,0x52636a,9,18);
+ const top=[[-25.26,2.03],[-24.82,3.68],[-23.7,5.92],[-19.67,5.98],[-18.57,4.99],[-16.69,4.97],[-16.26,4.3]];
+ raised(top,24.27,1.43,steel,slate);
+ const deck=top.map(([x,d])=>[x,d+.14]);
+ raised(deck,25.65,.19,silver,deckRim,.69,0);
+ const cabin=[[-24.24,1.64],[-23.85,2.4],[-20.91,2.48],[-19.74,2.16],[-19.37,1.57]];
+ raised(cabin,25.81,1.83,steel,deckRim);
+ ribbon(cabin,26.69,.55);
+ raised(cabin.map(([x,z])=>[x,z+.19]),27.54,.21,light,slate);
+ cyl(-22,28.68,0,1.88,1.89,0x85949c,18,18,1.7);
+ cyl(-22,29.68,0,1.95,.33,slate,0,20);
+ terrace(-22.14,29.8,0,3.47,3.34,1.97,steel,slate,false,.32,.88,18);
+ box(-22.17,30.32,0,1.19,.9,7.36,steel);
+ grille(-23.98,31.53,0,4.47,1.74);
+ cyl(-22,32.11,0,1.19,.74,steel,0,12,1.04);
+ cyl(-22,32.57,0,1.12,.21,slate);
+ line([-22,32.63,0],[-22,34.96,0],.071,slate);
+ cyl(-22,34.37,0,.37,.33,steel);
  for(let s of both){
-  let z=6.61*s;
-  for(let x of [-24.57,-22.07,-19.57])line([x,16.31,z],[x,13.35,3.77*s],.143,deckRim);
-  terrace(-21.57,8.64,5.86*s,4.48,4.78,.4,steel,slate,false,.52);
+  const x=drawing.bridge,z=5.48*s;
+  terrace(x,8.68,z,4.26,4.39,.33,steel,slate,false,.57);
+  cyl(x,11.53,z,1.55,5.08,0x84949c,18,18,1.3);
+  globe(x,13.72,z,s);
   for(let a of both){
-   line([-21.57+a*1.17,6.19,5.27*s],[-21.57+a*1.17,8.73,7.75*s],.162,deckRim);
-   line([-21.57+a*1.6,8.79,6.73*s],[-21.57+a*1.6,8.79,5.16*s],.129,silver)
+   line([x+a*1.24,D,4.9*s],[x+a*1.24,8.81,7.19*s],.142,deckRim);
+   line([x+a*1.22,15.21,3.17*s],[x+a*1.22,17.54,6.67*s],.114,slate);
+   line([-21.22+a*1.28,21.41,2.08*s],[-21.22+a*1.28,24.39,5.61*s],.087,deckRim)
   }
-  cyl(-21.57,12.12,z,1.31,6.42,0x8b999d,0,14,1.21);
-  for(let y of [9.23,12.91,14.95])cyl(-21.57,y,z,y>12?1.286:1.364,.129,deckRim,0,16);
-  box(-21.57,10.13,s*7.87,1.07,1.92,.19,deckRim);
-  box(-21.57,10.13,s*7.99,.92,1.71,.13,steel);
-  cyl(-21.57,15.14,z,1.87,.26,slate,0,16);
-  oval(-21.57,16.14,z,2.01,1.95,1.94,steel,0,14,8);
-  box(-21.57,17.31,z,.96,.52,3.38,deckRim);
-  for(let x of [-24.03,-21.54,-19.42])line([x,19.56,5.54*s],[x,17.43,2.52*s],.106,silver);
-  for(let h of [16.61,19.92,23.56]){
-   const z=(h<18?4.25:3.36)*s;
-   line([-18.95,h,z],[-18.95,h+2.98,z],.102,slate)
+  for(let x of [-24.81,-22.18,-20.28]){
+   cyl(x,18.4,4.57*s,.26,1.17,deckRim);
+   box(x,19.03,4.57*s,.68,.42,.62,silver)
   }
-  for(let x of [-37.41,-30.13]){
-   cyl(x,14.61,2.62*s,.39,.8,steel);
-   box(x,15.17,2.62*s,1.27,.45,.58,deckRim)
+  for(let h of [20.37,21.79,23.28]){
+   let z=(2.828-(h-15.85)*.071)*s;
+   for(let x of [-21.64,-20.17])rod([x,h,z-.1*s],[x,h,z+.128*s],.143,black,0,9)
   }
-  for(let j=0;j<5;j++)box(-39.42+j*1.38,10.53,5.16*s,.73,.36,.18,black);
-  lookout(-26.57,21.87,2.19*s,.725);
-  lamp(-26.13,21.02,4.62*s,2.34);
-  line([-17.45,26.96,0],[-15.76,8.89,3.94*s],.158,deckRim)
+  for(let x of [-23.15,-19.75]){
+   cyl(x,26.16,4.41*s,.37,.71,slate);
+   box(x,26.63,4.41*s,.94,.39,.68,silver)
+  }
+  terrace(-27.84,15.73,4.64*s,3.95,2.55,.22,steel,slate,true,.64);
+  line([-27.52,12.29,3.16*s],[-27.83,15.85,4.81*s],.157,slate);
+  lookout(-27.68,15.96,s*4.58,.89);
+  line([-26.83,17.74,3.55*s],[-26.83,18.82,3.55*s],.082,slate);
+  cyl(-26.83,18.82,3.55*s,.139,.22,0xefd29e,8,8);
+  lamp(-26.83,18.82,3.55*s,1.87);
+  for(let i=0;i<3;i++){
+   let x=-25.57+i*1.14;
+   line([x,8.95,4.57*s],[x,15.77,s*4.57],.062,silver);
+   for(let y of [10.9,13.75,15.58])line([x,y,s*4.58],[x,y,s*3.77],.041,deckRim)
+  }
+  for(let j=0;j<4;j++)line([-20.02+j*.52,25.73,4.58*s],[drawing.fore,34.14,(3.04+j*.46)*s],.028,slate);
+  line([-17.44,26.74,0],[-15.44,9,3.29*s],.142,steel);
+  const a=[-22.01,24.33,5.89*s],b=[-22.01,24.33,9.22*s];
+  line(a,b,.078,steel);
+  line([-22.01,24.81,5.87*s],[-22.01,24.81,9.24*s],.045,deckRim);
+  for(let j=0;j<=4;j++){
+   let c=lerp(a,b,j/4);line(c,add(c,[0,.5,0]),.043,slate)
+  }
+  line([-22,25.78,5.93*s],b,.037,dark)
  }
- ladder(-18.43,17.79,.83,23);
- for(let y of [18.01,21.91,23.52,26.84])line([-18.45,y,.83],[-19.62,y,.83],.071,slate);
- ladder(-27.91,11.77,1.68,6)
+ ladder(-18.62,19.03,-.6,14);
+ for(let y of [19.15,21.71,24.37])line([-18.62,y,-.6],[-19.22,y,-.6],.081,slate);
+ ladder(-18.96,25.84,1.1,6);
+ ladder(-15.52,9.01,.15,17)
 }
+
 function afterdeck(){
- // Broad hangar, shallow curved roof, ribbed shutter and cradle.
- terrace(2.6,8.95,0,11.84,11.14,3.46,steel,deckRim,false,.075);
- for(let i=0;i<12;i++){
-  let roof=(x,j)=>[x,12.41+.78*sin(j*PI/12),-5.76*cos(j*PI/12)];
-  quad(roof(-3.41,i),roof(-3.41,i+1),roof(8.66,i+1),roof(8.66,i),0x63717b);
-  for(let x of [-3.41,8.66])tri([x,12.39,0],roof(x,i),roof(x,i+1),steel);
-  if(i%2===0)line(roof(-3.41,i),roof(8.66,i),.067,steel)
- }
- box(8.54,10.66,0,.16,3.32,8.59,slate);
- for(let j=0;j<9;j++)box(8.65,9.19+.346*j,0,.1,.28,8.39,deckRim);
+ // Second island, inset after bridge and tripod mast.
+ const pier=[[18.03,2.12],[18.86,3.63],[21.12,4.42],[24.49,4.42],[26.87,3.53],[27.24,2.89]];
+ raised(pier,8.84,2.29,steel,slate);
+ raised([[17.92,2.25],[18.98,5.45],[21.78,6.94],[24.11,6.89],[25.44,5.94],[26.73,3.17]],11.08,.43,silver,slate,.71);
+ const rear=[[23.21,2.31],[24.36,2.85],[27.89,2.87],[28.21,2.16]];
+ raised(rear,11.46,2.12);
+ ribbon(rear,12.49,.44);
+ raised(rear.map(([x,z])=>[x,z+.29]),13.55,.26,steel,deckRim,.84);
  for(let s of both){
-  for(let j=0;j<6;j++)box(2.49,9.78+j*.32,5.62*s,8.54,.121,.141,deckRim);
-  box(2.48,11.92,5.75*s,9.31,.23,.52,light);
-  railing([-3.4,12.41,s*5.76],[8.65,12.41,s*5.76],1.56,.86);
-  ladder(8.63,8.91,s*4.66,9);
-  jib(s)
+  let z=5.18*s;
+  terrace(21.71,8.68,5.55*s,4.26,3.77,.36,steel,slate,false,.53);
+  cyl(21.78,10.73,z,1.43,3.56,deckRim,0,16);
+  globe(21.87,11.96,z,s);
+  for(let a of both)line([21.72+a,6.39,s*4.21],[21.72+a,8.8,s*7.02],.106,steel);
+  line([drawing.mast,26.46,0],[24.18,11.49,2.97*s],.216,steel);
+  line([drawing.mast,25.47,0],[18.85,11.51,2.2*s],.141,steel);
+  for(let i=0;i<6;i++){
+   let p=t=>lerp([24.18,11.49,2.97*s],[drawing.mast,26.46,0],t);
+   line(p(i/7),[drawing.mast,p(i/7)[1],0],.074,slate);
+   line(p(i/7),[drawing.mast,p((i+1)/7)[1],0],.049,deckRim)
+  }
+  launch(-10.13,10.27,6.57*s,s,1.08);
+  launch(28.15,10.38,5.16*s,s,.812)
  }
- cyl(12.81,10.96,0,1.82,4.21,steel,0,18,2.36);
- cyl(12.81,12.97,0,2.48,.32,deckRim,0,18);
- box(12.83,13.29,0,5.28,.39,12.98,slate);
+ let low=[[26.48,2.01],[28.69,3.81],[36.29,3.94],[38.59,4.74],[42.43,4.75],[45.4,2.43]];
+ raised(low,8.94,1.22,0x8b999e,slate);
+ raised(low.map(([x,z])=>[x,z+.16]),10.06,.29,steel,deckRim,.79);
+ let aft=[[31.19,2.1],[32.35,3.25],[38.3,3.25],[39.7,2.39],[43.64,2.39],[44.31,1.79]];
+ raised(aft,10.28,2.72);raised(aft.map(([x,z])=>[x,z+.168]),12.94,.29,steel,slate,.79);
+ const watch=[[32.06,1.78],[33.47,2.33],[37.97,2.33],[38.36,1.77]];
+ raised(watch,13.18,1.84,steel,slate);ribbon(watch,14.04,.36);
+ raised(watch.map(([x,z])=>[x,z+.23]),14.97,.25,steel,deckRim);
+ cyl(34.86,15.79,0,1.96,1.22,silver,18,18,1.75);
+ terrace(34.86,16.31,0,3.84,3.38,1.32,0x839396,slate,false,.41);
+ box(34.94,16.92,0,1.64,.81,8.09,silver);
  for(let s of both){
-  box(12.83,13.55,1.66*s,5.29,.27,.26,steel);
-  for(let u of both)box(12.56+u*1.43,13.71,1.61*s,.37,.34,1.09,deckRim);
-  for(let i=0;i<2;i++)line([12+1.77*i,11.25,1.38*s],[12+1.77*i,13.28,5.1*s],.126,steel)
+  box(34.94,16.92,3.89*s,1.81,1.07,.93,deckRim);
+  for(let x of [40.79,42.57])cyl(x,13.72,1.33*s,.293,1.04,steel);
+  for(let x of [34.53,35.99,37.45])rod([x,11.81,3.21*s],[x,11.81,3.39*s],.144,dark,0,9);
+  steps(39.56,10.36,3.65*s,36.12,13.21,.73)
  }
- floatplane();
- deckhouse(22.45,8.91,0,8.97,3.23,8.59);
- terrace(22,12.13,0,9.42,14,.31,silver,slate,true,.52);
- deckhouse(24.48,12.46,0,5.19,2.59,5.88,1);
- terrace(24.65,14.91,0,5.84,7.15,.29,steel,slate,true,.41);
- for(let s of both){
-  let z=5.38*s;
-  terrace(21.73,8.68,s*5.55,4.17,3.72,.36,steel,slate,false,.57);
-  cyl(21.72,10.81,z,1.38,3.75,deckRim,0,14);
-  for(let a of both)line([21.72+a,6.39,s*5.34],[21.72+a,8.77,s*7.12],.117,slate);
-  oval(21.72,13.74,z,2,1.95,1.93,steel,0,14,8);
-  box(21.68,14.93,z,.92,.53,3.41,deckRim);
-  line([19.47,25.15,0],[24.47,12.34,2.81*s],.243,steel);
-  line([19.47,25.15,0],[19.47,12.31,2.88*s],.136,steel);
-  launch(30.05,10.28,5.53*s,s,.77)
- }
- deckhouse(37.69,8.94,0,14.33,2.61,7.32);
- terrace(36.9,11.58,0,14.99,8.49,.31,steel,slate,true,.35);
- deckhouse(34.27,11.91,0,7.71,2.87,6.61);
- terrace(34.25,14.75,0,8.01,7.07,.34,silver,slate,true,.36);
- lookout(34.78,15.08,0,1.98);box(34.9,17.12,0,1.4,.89,8.02,steel);
- for(let s of both)lookout(41.58,11.91,2.26*s,1.07);
- ladder(38.24,11.93,1.67,8)
+ ladder(38.58,13.23,.43,6);
+ ladder(44.47,10.28,.54,8)
 }
+
 function rigging(){
- const fore=-17.45,main=19.47;
+ const fore=drawing.fore,main=drawing.mast;
  rod([fore,8.95,0],[fore,40.16,0],.241,deckRim,0,9,.079);
- rod([main,12.35,0],[main,43.68,0],.371,slate,0,10,.096);
+ rod([main,11.46,0],[main,43.68,0],.371,slate,0,10,.096);
  rod([34.95,17.27,0],[34.95,24.14,0],.149,slate,0,7,.065);
  for(let [x,y,w] of [[fore,34.16,4.68],[fore,26.09,5.46],[main,37.26,4.87],[main,27.3,6.21],[34.95,22.74,1.55]]){
   line([x,y,-w],[x,y,w],.106,steel);
@@ -537,77 +835,179 @@ function rigging(){
  for(let [x,y] of [[fore,40.16],[main,43.68],[34.95,24.14]])cyl(x,y,0,.137,.28,red,8,7);
  for(let [y,w] of [[26.81,2.29],[36.93,1.35],[18.65,2.79]])terrace(main,y,0,w,w,.31,steel,slate,true,.62);
  lookout(main,18.96,0,.91);
+ ladder(main+.29,11.46,.13,18,deckRim);
+
  for(let s of both){
   cable([fore,34.16,4.68*s],[main,37.26,4.87*s],1.05,.042);
   cable([fore,26.09,5.46*s],[main,27.3,6.21*s],.91,.04);
   cable([main,27.3,6.21*s],[34.95,22.74,1.55*s],.35,.038);
   cable([main,37.26,4.87*s],[87,D+.45,(width(87)-.91)*s],1.1,.044);
   cable([fore,34.16,4.68*s],[-73,sheer(-73)+.4,(width(-73)-.91)*s],.79,.041);
-  cable([fore,26.09,5.46*s],[-26.69,14.86,4.32*s],.31,.041);
+  cable([fore,26.09,5.46*s],[-27.08,15.88,4.41*s],.31,.041);
+  for(let f of [.38,.63,.89]){
+   cable([main,37.26,4.87*f*s],[main,27.3,5.13*f*s],.06,.033,slate);
+   line([main,27.3,5.13*f*s],[22.83,11.48,3.55*f*s],.032,slate);
+   line([fore,34.17,4.68*f*s],[fore,26.09,5.42*f*s],.031,slate)
+  }
   line([34.95,22.74,1.55*s],[39.33,11.82,3.1*s],.042,dark)
  }
  cable([fore,40.1,0],[main,43.64,0],1.08,.037);
  cable([main,43.64,0],[34.95,24.11,0],.46,.039);
  cable([34.95,24.1,0],[104,D+6.93,0],1.21,.04);
+ for(let [x,y] of [[fore,40.11],[main,43.64]]){
+  let d=x<0?1:-1;
+  line([x,y,0],[x+d*3.72,y-3.06,0],.033,slate);
+  line([x+d*3.72,y-3.06,0],[x,y-3.16,0],.043,dark)
+ }
+ cable([main,40.48,0],[fore,36.95,0],.74,.041,slate);
  flag(104,D+6.85,0,4.22,2.12)
 }
-// Break up the silhouette along the open side decks with low, static details.
-function promenade(s){
- for(let x of [-30.01,12.54,31.34]){
-  const z=s*8.64;
-  at(pose(x,D,z,x>20?PI:0),()=>{
-   cyl(0,.39,0,1.56,.76,0x6e7a7c,0,14,1.39);
-   cyl(0,.82,0,1.65,.24,dark,0,14);
-   terrace(.09,.92,0,3.94,3.02,1.48,0x8c999e,slate,false,.52,.87);
-   terrace(.46,2.36,0,2.95,2.57,.34,0x748187,slate,false,.42,.84);
-   for(let l of both){
-    box(-1.61,1.82,.69*l,.29,.65,.57,dark);
-    line([-1.68,1.9,.69*l],[-4.41,2.43,.69*l],.098,slate);
-    box(.72,1.84,1.456*l,1.57,.56,.21,silver)
+
+// Small one-piece scenic castings. Only their visible skins are drawn.
+function sideCasting(x,z,y,reverse){
+ at(pose(x,y,z,reverse?PI:0),()=>{
+  cyl(0,.139,0,1.08,.298,0x52616a,0,18);
+  cyl(0,.336,0,.91,.144,0x78868a,0,18);
+  terrace(.12,.387,0,4.23,2.53,.29,slate,dark,false,.31,.97);
+  const chalk=0xaab4b6,pewter=0x89979d;
+  for(let s of both){
+   let A=[[-2.36,.18,.74],[-1.97,.44,1.36],[.86,.44,1.39],[2.22,.51,1.18]];
+   let B=[[-1.68,1.48,.74],[-1.39,1.54,1.36],[.81,1.77,1.39],[2.14,2.27,1.18]];
+   let C=[[-1.81,1.73,.54],[-1.43,1.83,1.05],[.67,2.05,1.04],[2.09,2.41,.85]];
+   let pointAt=(r,i)=>[r[i][0],r[i][1],s*r[i][2]];
+   let side=(r,i)=>pointAt(r,i);
+   for(let i=0;i<3;i++){
+    let j=i+1;
+    quad(side(A,i),side(A,j),side(B,j),side(B,i),i===1?chalk:pewter);
+    quad(side(B,i),side(B,j),side(C,j),side(C,i),i===0?pewter:0xb2bdbd);
+    const inner=k=>[C[k][0],C[k][1]-.09,s*.663];
+    quad(side(C,i),side(C,j),inner(j),inner(i),light);
+    quad(inner(i),inner(j),[C[j][0],.56,s*.69],[C[i][0],.56,s*.69],slate);
+    line(side(B,i),side(B,j),.031,deckRim);
+    line(side(A,i),side(A,j),.048,deckRim)
    }
-  })
- }
- for(let x of [-15.8,21.06]){
-  let z=8.73*s;
-  cyl(x,D+.31,z,1.32,.62,deckRim,0,12);
-  for(let a of [-.79,0,.79])rod([x-4.28,D+1.07,z+a],[x+4.28,D+1.07,z+a],.368,0x525f64,0,8);
-  for(let a of [-3.24,-1.92,1.92,3.24])box(x+a,D+1.02,z,.25,.95,2.48,steel);
-  terrace(x,D+1.39,z,2.46,2.44,.56,deckRim,slate,false,.47)
- }
- for(let x of [-38.2,-27,-16,-6.2,1.37,19.27,35.14,41.37]){
-  let z=5.38*s,y=D+1.08;
-  box(x,y,z,1.21,2.09,.17,slate);box(x,y,z+.1*s,.98,1.88,.11,silver);
-  rod([x,y+.45,z+.131*s],[x,y+.45,z+.19*s],.178,black,0,9);
-  line([x-.37,y-.16,z+.18*s],[x-.11,y-.16,z+.18*s],.07,deckRim)
- }
- for(let x of [-33.63,-12.34,4.11,26,37.56])ring(x,D+1.54,5.55*s,.431,.127,0xb64930);
- for(let [x,a] of [[-43,1],[-1.81,-1],[45.25,-1]]){
-  let z=s*6.42;
-  for(let i=0;i<12;i++)box(x+a*(i-5)*.316,D+.21+i*.24,z,.361,.134,1.13,steel);
-  for(let k of both){
-   let p=[x-a*1.96,D,z+.56*k],q=[x+a*2.07,9,z+.56*k];
-   line(p,q,.086,slate);line(add(p,[0,.89,0]),add(q,[0,.89,0]),.051,light);
-   for(let j of [0,.5,1]){let f=lerp(p,q,j);line(f,add(f,[0,.89,0]),.052,steel)}
+   quad(side(A,3),side(B,3),side(C,3),[2.2,.54,s*.65],steel);
+   const lower=[-2.36,.18,.442*s],upper=[-1.68,1.48,.442*s];
+   quad(side(A,0),side(B,0),upper,lower,pewter);
+   quad(side(B,0),side(C,0),[-1.77,1.73,.442*s],upper,chalk);
+   line(side(A,0),side(B,0),.039,deckRim);
+   quad([.68,2.02,s*1.03],[2.1,2.4,s*.86],[2.15,2.79,s*.49],[1.12,2.69,s*.48],chalk);
+   line([.65,2.01,s*1.06],[2.09,2.4,s*.86],.043,silver);
+   box(-.96,1.007,s*1.381,.61,.846,.103,deckRim);
+   box(-.965,1.007,s*1.44,.533,.771,.043,steel);
+   box(-.214,1.274,s*1.408,.28,.17,.085,silver);
+   box(.91,.903,s*1.401,.676,.583,.132,steel);
+   for(let d of [-.22,0,.22])box(.94+d,1.053,s*1.479,.107,.174,.054,deckRim);
+   line([1.64,.633,s*1.333],[1.64,1.811,s*1.333],.047,slate);
+   line([1.48,.683,s*1.27],[2.29,.683,s*1.24],.075,steel);
+   const z=.346*s;
+   rod([1.73,1.78,z],[-.79,1.89,z],.416,0x818f95,0,12,.424);
+   rod([.74,1.85,z],[-.59,1.9,z],.454,0xa6b2b3,0,12,.441);
+   rod([-.59,1.9,z],[-.943,1.92,z],.354,slate,0,12,.217);
+   rod([-.89,1.92,z],[-2.36,1.976,z],.19,0x8f9ba1,0,9,.137);
+   rod([-2.32,1.978,z],[-5.01,2.079,z],.122,0xafbabb,0,9,.081);
+   rod([-4.9,2.075,z],[-5.07,2.082,z],.098,slate,0,9);
+   box(1.51,1.55,z,.638,1.044,.569,pewter,0,.86);
+   rod([1.84,1.567,z],[1.91,1.567,z],.202,slate,0,9);
+   line([1.934,1.38,z],[1.934,1.749,z],.042,steel);
+   box(.96,.84,z,1.42,.44,.57,0x65747b)
   }
-  terrace(x+a*2.42,8.77,s*5.92,1.01,2.2,.24,steel,slate,false,.15)
+  quad([-2.36,.18,-.442],[-2.36,.18,.442],[-1.68,1.48,.442],[-1.68,1.48,-.442],steel);
+  quad([-1.68,1.48,-.65],[-1.68,1.48,.65],[-.44,1.47,.65],[-.44,1.47,-.65],slate);
+  line([-1.68,1.48,-.44],[-1.68,1.48,.44],.034,deckRim);
+  quad([1.11,2.69,-.49],[1.11,2.69,.49],[2.151,2.79,.49],[2.151,2.79,-.49],0xabbbbc);
+  box(1.59,2.64,0,.97,.166,.946,slate);
+  box(1.66,2.399,0,.206,.46,.84,deckRim);
+  box(.31,.949,0,2.14,.55,1.58,slate)
+ })
+}
+function galleries(s){
+ for(let [i,[x,r]] of drawing.wings.entries()){
+  const z=r*s,y=9.13;
+  const brim=r+1.81,rows=[[-3.57,5.33],[-2.62,brim-.67],[-1.91,brim],[1.88,brim],[2.59,brim-.66],[3.34,5.6]];
+  let edge=rows.map(([a,b])=>[x+a,y,b*s]);
+  let heel=i=>[edge[i][0],y,5.16*s];
+  for(let i=0;i<edge.length-1;i++){
+   let a=edge[i],b=edge[i+1],c=add(b,[0,-.27,0]),d=add(a,[0,-.27,0]);
+   quad(a,b,heel(i+1),heel(i),0x63717a,0,[0,1,0]);
+   quad(a,d,c,b,steel,18);
+   quad(d,c,add(heel(i+1),[0,-.27,0]),add(heel(i),[0,-.27,0]),slate,0,[0,-1,0]);
+   if(i!==2)railing(a,b,1.74,.58,silver,i===0||i===3)
+  }
+  cyl(x,7.48,z,1.24,2.78,deckRim,18,16,1.32);
+  for(let a of both){
+   let q=[x+a*1.69,D,z+.62*s],p=[x+a*1.69,8.94,z+.62*s];
+   line(q,p,.098,steel);line(q,add(p,[0,0,-2.45*s]),.074,slate);
+   cyl(q[0],D+.096,q[2],.192,.219,slate,0,8);
+   line([x+a*2.42,D+.17,4.94*s],[x+a*2.14,8.93,(brim-.76)*s],.087,steel);
+   box(x+a*2.42,D+.23,5.01*s,.23,.46,.29,slate)
+  }
+  sideCasting(x,z,y,i!==0)
  }
- for(let [x,u] of [[-39.75,-26.9],[-17.97,-4.9],[.19,6.37],[8.75,17.59],[32.87,42.52]])railing([x,9.02,5.93*s],[u,9.02,5.93*s],1.66,.89);
- for(let x of [-15.3,-11.45,-6.61,27.77,40.19]){
-  box(x,9.75,s*4.34,2.71,1.56,1.79,steel);
-  for(let i=0;i<4;i++)box(x,9.32+i*.29,s*5.27,2.35,.149,.16,slate)
+ for(let [i,[x,r]] of drawing.stripes.entries()){
+  const z=(r-.13)*s;
+  cyl(x,D+.31,z,1.33,.63,deckRim,0,12);
+  for(let a of [-.782,0,.782]){
+   rod([x-4.08,D+1.03,z+a],[x+4.08,D+1.03,z+a],.338,0x596871,0,10);
+   for(let q of both)rod([x+q*3.98,D+1.03,z+a],[x+q*4.17,D+1.03,z+a],.358,steel,0,10)
+  }
+  for(let a of [-2.93,-1.41,1.34,2.87])box(x+a,D+1.06,z,.126,.89,2.39,0x93a0a4);
+  terrace(x+.34,D+1.31,z,2.39,2.38,.63,deckRim,slate,false,.47);
+  box(x+.31,D+2.01,z,1.57,.19,1.66,steel)
  }
- for(let x of [-72,-44,-19,4.94,34,55,80]){
-  const z=s*(width(x)-.61),y=sheer(x);
+}
+
+function promenade(s){
+ const ledges=[[-40.52,-33.4],[-26.76,-24.18],[-18.61,-15.19],[-4.2,5.84],[9.36,10.22],[15.34,19.48],[24.4,27.93],[34.81,40.53]];
+ for(let [x,u] of ledges)railing([x,8.98,5.28*s],[u,8.98,5.28*s],1.56,.81);
+ for(let [x,a] of [[-43.36,1],[-1.93,-1],[45.39,-1]]){
+  let z=s*(x<-3||x>3?5.99:7.22);
+  steps(x-1.85*a,D,z,x+1.69*a,9,.94);
+  let d=abs(z)-4.83;
+  terrace(x+2.16*a,8.75,(abs(z)-d*.5+.24)*s,1.11,d+1.09,.27,steel,slate,false,.19)
+ }
+ for(let x of [-39,-34.72,-26.31,-15.3,-6.34,3.28,15.47,25.61,35.51,41.18])hatch(x,D,4.94*s,s);
+ for(let x of [-36.97,-10.77,1.25,27.14,39.13])ring(x,D+1.52,s*5.08,.427,.124,0xb4492c);
+ for(let x of [-8.51,-5.48,40.9]){
+  let z=(x<0?3.92:3.41)*s;
+  box(x,9.65,z,2.41,1.39,1.28,steel);
+  for(let i=0;i<4;i++)box(x,9.24+i*.279,z+.697*s,2.21,.126,.13,slate)
+ }
+ // Racks above the open passage carry the boats alongside the funnel.
+ for(let x of [-10.13,28.15]){
+  const a=x<0?5.38:3.77,z=x<0?6.57:5.16;
+  for(let v of both){
+   let b=x+v*(x<0?2.88:2.17);
+   line([b,8.79,4.66*s],[b,9.41,(z+.77)*s],.126,steel);
+   line([b,D,4.88*s],[b,9.34,(z+.62)*s],.086,deckRim);
+   line([b,8.89,4.59*s],[b,9.47,a*s],.12,steel)
+  }
+ }
+ for(let x of [-70.52,-47.39,-23.42,4.58,36.27,55,78.94]){
+  const z=s*(width(x)-.63),y=sheer(x);
   line([x,y,z],[x,y+1.34,z],.063,steel);
-  cyl(x,y+1.43,z,.142,.24,0xffbb70,8,7);
-  lamp(x,y+1.47,z,2.19)
+  cyl(x,y+1.43,z,.142,.24,0xffbb70,8,7);lamp(x,y+1.47,z,2.19)
  }
 }
 function topsides(){
- deckhouse(1.6,D-.03,0,88.82,2.67,10.71,1,0x8b9a9f);
- terrace(1.68,8.71,0,89.32,11.87,.31,silver,slate,false,.34);
- bridge();stack();afterdeck();rigging();
- for(let s of both)promenade(s)
+ const lower=[[-43.98,2.06],[-41.17,4.94],[-33.19,4.94],[-28.13,4.94],[-23,4.94],[-16.33,4.94],[23.41,4.94],[42.33,4.94],[46.89,3.37]];
+ raised(lower,D-.023,2.67,0x92a1a6,deckRim);
+ raised(lower.map(([x,z])=>[x,z+.38]),8.67,.31,steel,0x778285);
+ for(let s of both){
+  let avoid=[-39,-34.72,-26.31,-15.3,-6.34,3.28,15.47,25.61,35.51,41.18,-36.97,-10.77,1.25,27.14,39.13];
+  for(let i=0;i<45;i++){
+   let x=-40.91+i*1.86;
+   if(avoid.some(u=>abs(u-x)<1))continue;
+   rod([x,D+1.81,4.91*s],[x,D+1.81,5.04*s],.153,i%7===1?0xd6ac57:black,i%7===1?7:0,9)
+  }
+  line([-41.11,6.28,s*4.99],[42,6.28,s*4.99],.116,slate);
+  for(let x of [-38,-34,-29,-25,-17,-11,-7,-1,4,8,12,17,22,29,36,41]){
+   line([x,D+.19,s*4.996],[x,8.72,s*4.996],.069,deckRim);
+   line([x,8.07,s*4.997],[x,8.74,s*5.31],.086,silver)
+  }
+ }
+ bridge();stack();airDeck();afterdeck();rigging();stairSides();
+ for(let s of both){galleries(s);promenade(s)}
 }
 function buildVessel(){
  const rock=t=>pose(0,.091*sin(t*.78),offsetZ,0,.00126*sin(.74*t),.006*sin(.84*t));
@@ -954,6 +1354,21 @@ function rail(seconds,aspect){
 }
 function shot(i,aspect){
  if(!i)return rail(0,aspect);
+ if(i===8){
+  // Near-vertical view. Keep a nonzero horizontal baseline for the up vector.
+  // The bow faces right in landscape, up on a phone to use the long edge.
+  const tall=aspect<.86,half=tall?max(181,36/max(.1,aspect)):max(46,119/aspect);
+  const fov=16,d=half/Math.tan(fov*PI/360),x=tall?7:0;
+  return {eye:[x+(tall?.22:0),5+d,16-(tall?0:.22)],target:[x,5,16],fov}
+ }
+ if(i>=5){
+  const [x,y,z,a,b,c,fov,fitWidth]=[
+   [-46,29,52,-24.4,18.65,16,43,.78],
+   [28.9,26.3,57,9.4,13.1,16,33,.76],
+   [-40.9,17.59,35.27,-31.06,10.5,24.54,32,.99]
+  ][i-5],target=[a,b,c],size=max(1,fitWidth/max(.16,aspect));
+  return {eye:add(target,scale(sub([x,y,z],target),size)),target,fov}
+ }
  let [x,y,z,a,b,c,fov]=[
  [],[-139,27,105,-34,10,14,34],[-67,27,118,-4,12,16,36],[62,84,48,-11,11,-22,40],[19,-9,175,3,-7,77,32]
  ][i],target=[a,b,c],f=pow(max(1,1.52/aspect),.48);
@@ -1090,7 +1505,9 @@ vec3 surface(vec3 v){
  float west=pow(sat(dot(normalize(vec3(dir.x,.11,dir.z)),normalize(vec3(refl.x,.11,refl.z)))),4.);
  vec3 sunset=mix(vec3(.36,.65,.78),vec3(1.16,.63,.25),west*gold)*day;
  vec3 env=mix(sky*vec3(.6,.72,.82),sunset+vec3(.065,.152,.231)*(1.-day),.8*pow(sat(1.-refl.y),2.));
- float side=abs(p.y-16.)-10.86*sqrt(sat(1.-pow(abs(p.x)/104.,3.4)));
+ float left=sat(-p.x/101.3),right=sat(p.x/102.6);
+ float halfWidth=p.x<0.?10.86*(1.-.53*pow(left,2.28)-.47*pow(left,4.85)):10.86*sqrt(sat(1.-pow(right,3.31)));
+ float side=abs(p.y-16.)-halfWidth;
  float under=1.-.72*exp(-max(side,0.)*.27)*step(abs(p.x),104.);
  vec3 sea=mix(vec3(.008,.122,.164),vec3(.039,.385,.41),.3+.43*k+.17*r+.1*l);
  vec3 c=sea*(.23+day*.64)*(.58+.42*shadow)*under;
@@ -1139,6 +1556,12 @@ void main(){
  float z=localP.z*3.2;
  float plank=hash(vec2(floor(z),floor((localP.x+hash(vec2(floor(z),1.))*7.9)/7.9)));
  float w=fade(fwidth(z));al*=.945+(plank-.5)*.24*w-.21*edge(z+.5,.058)-.087*edge(localP.x/7.9+plank,.009)*w;
+ // Two worn grey paint panels follow the planking and share its depth.
+ vec2 deck=localP.xz;
+ float aa=clamp(fwidth(deck.x)+fwidth(deck.y),.036,1.);
+ float panel=max(min(min(84.1-deck.x,deck.x-73.38),7.46-.147*(deck.x-73.38)-abs(deck.y)),
+ min(min(-72.94-deck.x,deck.x+83.69),4.39+.157*(deck.x+83.69)-abs(deck.y)));
+ al=mix(al,al*vec3(.64,.865,1.22),.72*smoothstep(-aa,aa,panel));
  }
  if(mat==2){
  float row=mix(.5,noise(vec2(localP.x*2.9,localP.y*.18)),fade(fwidth(localP.x)*2.9));
@@ -1156,11 +1579,24 @@ void main(){
  }
  if(mat==18){
   float x=localP.x,y=localP.y;
-  float s=x< -15.5? x+23.6-.39*(y-22.):x+7.29-.51*(y-15.);
-  float b=clamp(fwidth(x)*.45,.05,.75);
-  al=mix(al,vec3(.32,.397,.462),smoothstep(-b,b,s)*.78);
+  float b=clamp(fwidth(x)*.67,.043,.95);
+  float a=0.;
+  if(x< -28.4){
+   a=smoothstep(-40.4-b,-40.4+b,x+.87*(y-10.))*(1.-smoothstep(-31.7-b,-31.7+b,x-.66*(y-12.)));
+  }else if(x< -15.61){
+   float u=x+.51*(y-22.);
+   a=max(1.-smoothstep(-26.4-b,-26.4+b,u),smoothstep(-21.66-b,-21.66+b,u)*(1.-smoothstep(-18.21-b,-18.21+b,u)));
+  }else if(x<0.){
+   a=smoothstep(-7.77-b,-7.77+b,x+.49*(y-14.));
+  }else if(x<18.){
+   a=1.-smoothstep(10.7-b,10.7+b,x+.66*(y-9.));
+  }else{
+   a=smoothstep(40.-b,40.+b,x+1.39*(y-8.))*(1.-smoothstep(60.5-b,60.5+b,x+.78*(y-7.)));
+  }
+  al=mix(al,vec3(.269,.353,.406),a*.88);
+  al*=.927+.12*v1+.047*grit-.095*edge(y*.774,.017);
  }
- if(mat==3){
+  if(mat==3){
  vec2 p=xy*vec2(1.79,3.7);p.x+=mod(floor(p.y),2.)*.5;
  al*=.79+.25*mix(.5,hash(floor(p)),fade(footprint*3.1))+.12*v1;al+=.067*max(edge(p.x+.5,.05),edge(p.y+.5,.047));
  }
@@ -1177,7 +1613,7 @@ void main(){
  vec3 amb=sky*(.412+.24*n.y+.165*max(n.z,0.));
  vec3 color=al*(amb+sun*diff*sh*1.14);
  if(mat==6){color+=al*sun*(.18+.47*max(0.,-dot(n,dir)))*sh; color*=.77+.22*v2;}
- if(mat==0||mat==2||mat==9){
+ if(mat==0||mat==2||mat==9||mat==18){
  float spec=pow(max(dot(n,normalize(dir+v)),0.),mat==9?50.:28.);
  color+=sun*spec*sh*(mat==9?.52:.153)+.087*sky*pow(1.-max(0.,dot(v,n)),4.);
  }
@@ -1434,7 +1870,12 @@ function conceal(x){document.body.classList.toggle('hide',x);panel(false);wake()
 function panel(x){settings.hidden=!x;byId('gear').setAttribute('aria-pressed',String(x));wake()}
 let sec=0,world=0,hour=17.5,goal=hour,cycling=false,playing=true,free=false,cam,blend=null,quality=-1,level=1,stamp,frames=0,elapsed=0;
 const preset=[['dawn','清晨',5.5],['noon','正午',12],['sunset','黄昏',17.5],['blue','蓝调',19],['moon','深夜',23]];
-let view=0;const captions=['港湾全景','舰艏斜望','舰侧近景','码头灯影','水下切面'];
+let view=0;const captions=['港湾全景','舰艏斜望','舰侧近景','码头灯影','水下切面','前舰岛','水上飞机','舷侧细节','甲板俯视'];
+const anchors=['','#bow','#ship','#pier','#cutaway','#bridge','#seaplane','#side','#plan'];
+function shareView(i){
+ if(location.hash===anchors[i]||!/^https?:$/.test(location.protocol))return;
+ try{history.replaceState(null,'',location.pathname+location.search+anchors[i])}catch{}
+}
 const points=new Map(),ratio=()=>innerWidth/Math.max(1,innerHeight),fit=()=>view?shot(view,ratio()):rail(sec,ratio());
 let presetIndex=-1;
 function cycle(x){cycling=x;button('loop','loop','昼夜循环',true,x);if(!x)goal=hour}
@@ -1444,12 +1885,14 @@ function tickClock(){
  let i=hour<4||hour>=21?4:hour<8?0:hour<16?1:hour<18.5?2:3;
  if(i!==presetIndex){Array.from(byId('times').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));presetIndex=i}
 }
-function tour(){button('play',playing?'pause':'play',playing?'暂停运镜':'继续运镜')}
+function tour(){button('play',playing?'pause':'play',playing?'暂停运镜':'继续运镜');
+ Array.from(byId('shots').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(!playing&&!free&&view===i)))
+}
 function resume(){
- if(free||view){blend={start:cam,time:0};free=false;view=0}playing=true;tour()
+ if(free||view){blend={start:cam,time:0};free=false;view=0}playing=true;shareView(0);tour()
 }
 function cut(t){
- view=t;if(!view)sec=0;cam=fit();playing=false;blend=null;free=false;tour();panel(false)
+ view=t;if(!view)sec=0;cam=fit();playing=false;blend=null;free=false;shareView(t);tour();panel(false)
 }
 function togglePlay(){if(playing){playing=false;if(blend)free=true;blend=null;tour()}else resume()}
 function release(){free=true;playing=false;blend=null;tour()}
@@ -1477,7 +1920,7 @@ function adjust(dx,dy,zoom,pan){
  const right=[cos(a),0,-sin(a)],up=unit(cross(d,right)),step=r*2*Math.tan(cam.fov*PI/360)/innerHeight;
  cam.target=add(cam.target,scale(add(scale(right,-dx),scale(up,dy)),step)).map((t,i)=>clamp(t,[-112,-23,-94][i],[112,44,94][i]))
  }else {a-=dx*.005;e+=dy*.005}
- orbit(a,clamp(e,-.24,1.48),clamp(r*zoom,15,2750));
+ orbit(a,clamp(e,-.24,PI*.5-.0001),clamp(r*zoom,15,2750));
  if(abs(cam.eye[0])<122&&abs(cam.eye[2])<104){
  const [x,y,z]=cam.eye,minH=z<-8?max(34,rockyHill(x,z)+18):abs(z-16)<14?21:3;
  if(y<minH)cam.eye[1]=minH
@@ -1547,7 +1990,9 @@ function initUI(){
  Array.from(byId('quality').children).forEach((b,i)=>b.onclick=()=>setQ(i-1));
  for(let [id,name,h] of preset){
  let el=document.createElement('button');button(el,id,name,true);el.onclick=()=>{cycle(false);goal=h};byId('times').appendChild(el)}
- range.oninput=()=>{cycle(false);hour=goal=Number(range.value)/60;tickClock();wake()};tickClock();gestures()
+ range.oninput=()=>{cycle(false);hour=goal=Number(range.value)/60;tickClock();wake()};tickClock();gestures();
+ const followLink=()=>{const i=anchors.indexOf(location.hash);if(i>0)cut(i);else if(i===0&&view)cut(0)};
+ window.addEventListener('hashchange',followLink);followLink()
 }
 let draw;
 function frame(now){
