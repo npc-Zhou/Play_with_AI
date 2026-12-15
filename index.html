@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="harbour-version" content="6">
+<meta name="harbour-version" content="6.1">
 <meta name="theme-color" content="#0e1c29">
 <title>静泊 · 希佩尔海军上将号</title>
 <meta name="description" content="在北欧微缩港湾里，跟随镜头欣赏希佩尔海军上将号。可自由探索，切换昼夜。">
@@ -106,7 +106,7 @@ time{font:15px/1.2 Georgia,serif;letter-spacing:.07em;font-variant-numeric:tabul
 <div class="song"><label for="volume">Trollfjord<small>World of Warships Music Group</small></label><input type="range" id="volume" min="0" max="100" value="48" aria-label="音乐音量"></div>
 <h3>渲染画质</h3><div id="quality" class="row"><button>自动</button><button>流畅</button><button>均衡</button><button>精细</button></div>
 <h3>定点观察</h3><div id="shots" class="row"><button>全景</button><button>舰艏</button><button>舰侧</button><button>码头</button><button>水下</button><button>前舰岛</button><button>水上飞机</button><button>舷侧细节</button><button>甲板俯视</button><button>港区俯视</button><button>灯塔渔湾</button><button>修船工坊</button></div>
-<p>巡游每圈 2 分钟，昼夜循环每轮 4 分钟。定点观察时，复制网址即可分享当前机位。</p>
+<p>镜头从左舷绕过舰尾，沿右舷回到舰艏。巡游每圈 2 分钟，昼夜循环每轮 4 分钟。定点观察时，复制网址即可分享当前机位。</p>
 </section>
 <div id="tour" class="panel"><button id="play"></button><div id="caption"><span id="shot">港湾全景</span><div id="progress"><i></i></div></div><button id="home"></button></div>
 <div class="bar panel"><div id="times"></div><div id="scrub"><input type="range" min="0" max="1439" step="1" value="720" aria-label="港口时间"><time>12:00</time></div></div>
@@ -1956,68 +1956,82 @@ function ocean(){
 function construct(){
  seed=4052;groups.length=lights.length=0;buildPort();buildVessel();buildLife();ocean()
 }
-// A continuous 2-minute orbit with separate eye, subject and lens keys for phones.
+// Two-minute circuit. The short pass looks in from open water. The return
+// passes high above the quays, with the ship as the subject throughout.
 const DURATION=120;
-const tourNames=[[0,'港湾全景'],[8,'驶入港湾'],[17,'掠过舰艏'],[27,'前舰岛'],[36.5,'水上飞机'],[45,'舰尾回望'],[55,'吊机码头'],[64,'修船工坊'],[74,'港区铁路'],[84,'渔湾栈桥'],[92,'灯塔海岬'],[103,'归航远眺'],[116,'港湾全景']];
+const tourNames=[[0,'港湾全景'],[8,'驶近舰艏'],[19,'左舷巡游'],[28,'前舰岛'],[36,'水上飞机'],[45,'左舷后望'],[53,'绕过舰尾'],[63,'右舷与港湾'],[74,'右舷巡游'],[88,'右舷前望'],[97,'绕过舰艏'],[108,'归航远眺'],[116,'港湾全景']];
 function tourTitle(sec){
  let i=0;while(i+1<tourNames.length&&sec>=tourNames[i+1][0])i++;
  return tourNames[i][1]
 }
+// Solve the four perspective half-planes independently. Recentre the
+// projected plinth horizontally and account for the high ground at the rear.
 function panorama(az,el,aspect){
- const v=[sin(az)*cos(el),sin(el),cos(az)*cos(el)],right=[cos(az),0,-sin(az)],up=cross(v,right);
- const fov=25,ang=Math.tan(fov*PI/360),target=[-3,-4,4];
- let radius=310;
- for(let a of both)for(let b of both)for(let y of [-39,b===-1?44:0]){
-  let d=sub([a*118,y,b*100],target);
-  radius=max(radius,dot(d,v)+max(abs(dot(d,right))/(ang*.894*aspect),abs(dot(d,up))/(ang*.816)))
+ const dir=[sin(az)*cos(el),sin(el),cos(az)*cos(el)],right=[cos(az),0,-sin(az)],up=cross(dir,right);
+ const fov=25,s=Math.tan(fov*PI/360),kx=s*.945*aspect,ky=s*.884;
+ let l=0,r=0,t=0,b=0;
+ function include(p){
+  let d=dot(p,dir),x=dot(p,right)/kx,y=dot(p,up)/ky;
+  l=max(l,d-x);r=max(r,d+x);t=max(t,d+y);b=max(b,d-y)
  }
- return [...add(target,scale(v,radius)),...target,fov]
+ for(let u of both)for(let v of both){
+  include([119*u,-40,101*v]);
+  include([119*u,v>0?1:47,101*v])
+ }
+ for(let u of both){
+  include([119*u,33,-8]);include([25*u,45,14]);include([80*u,25,15])
+ }
+ const dist=max((l+r)/2,(t+b)/2);
+ const target=add(scale(right,(r-l)*kx/2),scale(up,(t-b)*ky/2));
+ return [...add(target,scale(dir,dist)),...target,fov]
 }
-// Monotone cubic interpolation. Target, azimuth, elevation, log range and lens
-// share a timebase. The end connects to the beginning with matching velocity.
+// Interpolate in bearing, elevation and logarithmic range. Unwrap the
+// bearing at the far broadside and carry a full turn across the loop seam.
 let lastFrameRatio,course;
 function itinerary(aspect){
- const portrait=S(1.32,.49,aspect),tall=max(1,.439/aspect);
+ const portrait=S(1.35,.49,aspect),tall=max(1,.44/aspect);
  let keys=[];
  function mark(t,wide,phone=wide){
   const [x,y,z,u,h,v,f]=lerp(wide,phone,portrait);
   let d=sub([x,y,z],[u,h,v]),len=hypot(...d);
-  keys.push([t,u,h,v,atan2(d[0],d[2]),Math.asin(d[1]/len),Math.log(len*(phone===wide?1:tall)),f])
+  let az=atan2(d[0],d[2]);
+  if(keys.length)az+=TAU*Math.round((keys[keys.length-1][4]-az)/TAU);
+  keys.push([t,u,h,v,az,Math.asin(d[1]/len),Math.log(len*(phone===wide?1:tall)),f])
  }
- mark(0,panorama(-.465,.475,aspect));
- mark(4,panorama(-.573,.443,aspect));
- mark(13,[-175,55,151,-25,9,15,35],[-201,59,115,-68,7,20,48]);
- mark(21,[-135,23,80,-69,7,21,36],[-146,26,57,-79,7,22,53]);
- mark(26,[-94,22,69,-44,12,20,39],[-104,26,64,-47,11,20,54]);
- mark(32,[-48,27,63,-23,17,18,40],[-49,29,64,-25,18,18,55]);
- mark(39,[19,30,58,10.5,13,16,39],[20,31,60,11,14,15,51]);
- mark(45,[68,29,68,36,11,13,39],[68,30,60,42,11,13,54]);
- mark(51,[112,31,60,64,8,8,39],[120,27,49,70,7,9,54]);
- mark(57,[127,41,26,58,8,-10,41],[125,39,23,58,10,-9,54]);
- mark(63,[112,39,0,74,7,-44,44],[114,38,-2,79,6,-44,56]);
- mark(69,[82,36,-15,53,8,-57,45],[79,32,-15,59,8,-55,56]);
- mark(76,[26,45,-20,1,7,-62,46],[34,43,-18,3,7,-62,56]);
- mark(81,[-13,43,-13,-32,7,-51,47],[-9,45,-14,-30,7,-52,57]);
- mark(86,[-62,46,-9,-63,4,-25,48],[-61,44,-9,-62,4,-23,58]);
- mark(89,[-88,42,1,-79,6,-22,49],[-89,44,0,-81,6,-22,60]);
- mark(93.5,[-104,37,34,-94,14,-15,47],[-103,35,31,-102,14,-13,57]);
- mark(98,[-120,28,37,-97,15,-11,44],[-121,26,33,-103,15,-10,55]);
- mark(103,[-149,39,49,-74,9,2,39],[-151,42,50,-79,9,-1,54]);
- mark(109,[-188,78,121,-13,9,12,33],[-210,93,137,-24,9,9,45]);
- mark(116,panorama(-.365,.503,aspect));
+ function wide(t,az,el){mark(t,panorama(az,el+.152*portrait-.06*S(1.7,2.2,aspect),aspect))}
+ wide(0,-.505,.428);
+ wide(4,-.556,.408);
+ mark(12,[-189,61,167,-29,9,15,34],[-209,69,131,-63,7,19,47]);
+ mark(19,[-150,30,99,-67,8,22,36],[-161,32,71,-79,8,23,52]);
+ mark(25,[-107,28,84,-49,11,21,39],[-114,32,76,-52,12,21,54]);
+ mark(32,[-54,32,78,-23,16,18,40],[-56,33,79,-25,17,18,55]);
+ mark(39,[21,35,74,10,13,15,39],[23,35,75,11,14,15,53]);
+ mark(45,[83,35,76,42,11,12,39],[82,36,66,48,11,11,53]);
+ mark(51,[139,35,58,72,9,9,39],[139,34,53,76,8,9,53]);
+ mark(57,[159,43,6,66,10,11,39],[162,42,5,71,10,11,54]);
+ mark(63,[150,58,-55,56,9,8,39],[155,59,-53,59,9,8,54]);
+ mark(70,[103,72,-91,40,9,6,39],[116,72,-82,45,10,4,53]);
+ mark(77,[47,81,-102,13,9,4,40],[50,83,-94,16,10,3,53]);
+ mark(84,[-32,81,-98,-18,10,6,40],[-34,84,-94,-20,10,7,53]);
+ mark(91,[-106,72,-73,-47,9,11,39],[-111,77,-75,-50,9,10,54]);
+ mark(98,[-158,59,-19,-61,9,18,38],[-161,64,-21,-68,10,19,53]);
+ mark(104,[-175,56,52,-56,9,19,37],[-180,56,56,-63,9,20,51]);
+ mark(110,[-211,89,163,-22,8,14,32],[-239,104,167,-34,8,13,44]);
+ wide(116,-.612,.455);
  const n=keys.length;
  keys.forEach((k,i)=>{
   const a=keys[(i+n-1)%n],b=keys[(i+1)%n],before=k[0]-a[0]+(!i?DURATION:0),after=b[0]-k[0]+(i===n-1?DURATION:0);
+  const cycle=j=>j===4?TAU:0;
   k.m=k.map((x,j)=>{
-   let m=(x-a[j])/before,l=(b[j]-x)/after;
+   let m=(x-a[j]+(!i?cycle(j):0))/before,l=(b[j]-x+(i===n-1?cycle(j):0))/after;
    return m*l<=0?0:3*(before+after)/((2*after+before)/m+(2*before+after)/l)
   })
  });
- keys.push(Object.assign([DURATION,...keys[0].slice(1)],{m:keys[0].m}));
+ const end=keys[0].slice();end[0]=DURATION;end[4]+=TAU;end.m=keys[0].m;keys.push(end);
  return keys
 }
 function rail(seconds,aspect){
- aspect=clamp(aspect,.25,4);
+ aspect=clamp(aspect,.12,6);
  if(lastFrameRatio!==aspect){course=itinerary(aspect);lastFrameRatio=aspect}
  const t=(seconds%DURATION+DURATION)%DURATION;
  let j=0;while(t>=course[j+1][0])j++;
@@ -2137,6 +2151,7 @@ flat out int mat;
 void main(){
  mat=int(paint.w+.5);vec3 p=pos;
  localP=pos;C=paint.rgb;N=mat3(model)*normal;
+#ifndef OCEAN
  if(mat==16){p.y+=abs(p.z)*.42*sin(tm*6.9+model[3].x*.07)*(.55+.5*sin(tm*1.76));}
  P=(model*vec4(p,1)).xyz;
  if(mat==6){P.x+=.12*sin(tm*1.41+P.x*.31+P.z); P.z+=.071*sin(P.y*1.26+tm*2.13);}
@@ -2146,7 +2161,10 @@ void main(){
   vec2 q=dock(P.xz);float tether=smoothstep(-14.31,-9.2,q.y);
   P.y+=tether*(.091*sin(.78*tm)+q.x*.00126*sin(.74*tm)-q.y*.006*sin(.84*tm));
  }
- if((mat==20||mat==21)&&pos.y==0.)P.y=C.r*rip(pos.xz);
+#else
+ P=(model*vec4(p,1)).xyz;
+ if(pos.y==0.)P.y=C.r*rip(pos.xz);
+#endif
  gl_Position=vp*vec4(P,1.);
 }`;
 const depthVS=glHead+`
@@ -2155,7 +2173,11 @@ uniform mat4 vp,model;
 void main(){gl_Position=vp*model*vec4(pos,1.);}
 `,depthFS=glHead+`void main(){}`;
 const full=glHead+`out vec2 uv;
-void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);}`;
+void main(){uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(uv*2.-1.,0.,1.);
+#ifdef FAR_SKY
+ gl_Position.z=1.;
+#endif
+}`;
 const skyFS=glHead+common+`
 in vec2 uv;out vec4 frag;
 uniform vec3 direction;uniform float lens;
@@ -2186,7 +2208,7 @@ in vec3 P,N,C,localP;flat in int mat;
 uniform highp sampler2DShadow depth;
 uniform sampler2D mirrorMap;
 uniform vec2 px;
-uniform float reflected,detail;
+uniform float detail;
 out vec4 frag;
 float shade(vec3 p,vec3 n){
  vec4 a=sunVP*vec4(p+n*.145,1);
@@ -2223,6 +2245,7 @@ vec3 chop(vec2 p){
  return 74.*vec3(dot(w4,a),dot(w4,gx)+dot(rad,x),dot(w4,gy)+dot(rad,y));
 }
 vec3 band(vec2 p,vec2 along,vec2 drift,float reach,float pitch,float footprint){
+ if(footprint*pitch>=.64)return vec3(0.);
  vec2 across=vec2(-along.y,along.x);
  vec2 coord=vec2(dot(p,along),dot(p,across)*reach)*pitch+drift*tm;
  vec3 v=chop(coord);
@@ -2302,23 +2325,27 @@ vec3 surface(vec3 v){
  return c;
 }
 void main(){
- if(reflected>.5&&P.y<.02)discard;
+#ifdef MIRROR
+ if(P.y<.02)discard;
+#endif
  vec3 v=normalize(eye-P),n=normalize(N+vec3(.000001));if(mat!=6&&mat!=14&&mat!=16&&dot(n,v)<0.)n=-n;
- if(mat==20&&eye.y<0.){frag=vec4(vec3(.008,.25,.32)*(.3+day*.62),.72);return;}
- if(mat==20){frag=vec4(surface(v),.951);return;}
- if(mat==21){
+#ifdef WATER
+ if(eye.y<0.){frag=vec4(vec3(.008,.25,.32)*(.3+day*.62),.72);return;}
+ frag=vec4(surface(v),.951);
+#elif defined(GLASS)
  if(dot(N,v)<0.)discard;
  float h=sat(1.+P.y/36.);float u=P.x+P.z+.36*P.y;
  float shafts=noise(vec2(u*.15+tm*.14,tm*.14))*.64+noise(vec2(u*.49+tm*.23,tm*.26))*.36;
  vec3 col=mix(vec3(.008,.043,.081),vec3(.002,.282,.313),h)*(.47+.65*day);
  col+=vec3(.055,.294,.275)*h*h*shafts*day;
  col+=vec3( .21,.412,.438)*exp(-abs(P.y-rip(P.xz))*2.1)*(.38+day*.62);
- frag=vec4(col,.249+.289*h+.22*pow(1.-abs(dot(n,v)),3.));return;}
+ frag=vec4(col,.249+.289*h+.22*pow(1.-abs(dot(n,v)),3.));
+#else
  vec3 al=C;
  vec2 xy=abs(n.z)>.68?localP.xy:abs(n.y)>.68?localP.xz:localP.zy;
  float footprint=max(fwidth(xy.x),fwidth(xy.y));
- float grit=mix(.5,noise(xy*19.),fade(footprint*19.));
- float v1=mix(.5,noise(xy*.71),fade(footprint*.71)),v2=mix(.5,noise(xy*4.3),fade(footprint*4.3));
+ float grit=footprint*19.>=.74?.5:mix(.5,noise(xy*19.),fade(footprint*19.));
+ float v1=mix(.5,noise(xy*.71),fade(footprint*.71)),v2=footprint*4.3>=.74?.5:mix(.5,noise(xy*4.3),fade(footprint*4.3));
  al*=.97+.08*v2+.048*(grit-.5);
  if(mat==1){
  float z=localP.z*3.2;
@@ -2428,6 +2455,7 @@ void main(){
  vec3 f=film(color);
  float fog=sat((length(P-eye)-110.)/550.)*.074;
  frag=vec4(mix(f,sky*.58,fog),1.);
+#endif
 }`;
 const postFS=glHead+common+`
 in vec2 uv;out vec4 frag;
@@ -2485,17 +2513,114 @@ void main(){
  frag=vec4(c+(hash(gl_FragCoord.xy)-.5)*.004,1);
 }`;
 const glowVS=glHead+`
-uniform vec3 center;
+layout(location=0) in vec4 particle;
+layout(location=1) in vec4 color;
+flat out vec4 tint;
 uniform mat4 vp;
 uniform vec2 px;
-uniform float size,lift;
-void main(){gl_Position=vp*vec4(center,1.);gl_PointSize=clamp(size*vp[1][1]/(px.y*max(.1,gl_Position.w)),1.,230.);gl_Position.z-=lift;}
+uniform float lift;
+void main(){tint=color;gl_Position=vp*vec4(particle.xyz,1.);gl_PointSize=clamp(particle.w*vp[1][1]/(px.y*max(.1,gl_Position.w)),1.,230.);gl_Position.z-=lift;}
 `,glowFS=glHead+`
-uniform vec4 tint;
+flat in vec4 tint;
 out vec4 frag;
 void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d);float a=tint.a>0.?exp(-21.*r)*.44+1.08*exp(-323.*r):exp(-14.*r)*.45;frag=vec4(tint.rgb,a*abs(tint.a)*smoothstep(0.,.04,.25-r));}
 `;
+// Partition large surfaces once. A cell bounds every vertex of each triangle
+// assigned to it, including long lines, not just its centroid. Keep the
+// blended glass in its original draw order.
+function spatial(b){
+ const v=b.v,idx=b.i,parts=[];
+ function box(){return [Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity,0,0]}
+ function expand(q,j){
+  const x=v[j],y=v[j+1],z=v[j+2];
+  q[0]=min(q[0],x);q[1]=min(q[1],y);q[2]=min(q[2],z);
+  q[3]=max(q[3],x);q[4]=max(q[4],y);q[5]=max(q[5],z)
+ }
+ const all=box();
+ for(let j=0;j<v.length;j+=10)expand(all,j);
+ b.box=all;b.parts=parts;
+ if(idx.length<12000||b.flags==='slice')return;
+ // Preserve the submission order for parts with coincident joints.
+ if(b.flags!=='water'&&b.name!=='forest and hills'){
+  const block=b.motion?540:384;
+  for(let i=0;i<idx.length;i+=block){
+   const r=box();r[6]=i;r[7]=min(idx.length,i+block);
+   for(let k=i;k<r[7];k++)expand(r,idx[k]*10);
+   parts.push(r)
+  }
+  return
+ }
+ const step=b.flags==='water'?20:15;
+ // Interleave the grid coordinates so neighbouring cells usually share
+ // a contiguous index range and can be submitted in one call.
+ function spread(x){x=(x|x<<4)&3855;x=(x|x<<2)&13107;return (x|x<<1)&21845}
+ const bins=new Map(),ids=new Uint16Array(idx.length/3);
+ for(let i=0;i<idx.length;i+=3){
+  const a=idx[i]*10,c=idx[i+1]*10,d=idx[i+2]*10;
+  const x=floor(((v[a]+v[c]+v[d])/3-all[0])/step);
+  const z=floor(((v[a+2]+v[c+2]+v[d+2])/3-all[2])/step);
+  const key=spread(x)|(spread(z)<<1);ids[i/3]=key;
+  let r=bins.get(key);
+  if(!r){r=box();bins.set(key,r)}
+  r[7]+=3;expand(r,a);expand(r,c);expand(r,d)
+ }
+ let k=0;
+ for(const key of Array.from(bins.keys()).sort((a,b)=>a-b)){
+  const r=bins.get(key);r[6]=k;k+=r[7];r[7]=r[6];parts.push(r)
+ }
+ const dst=new Uint32Array(idx.length);
+ for(let i=0;i<idx.length;i+=3){
+  let r=bins.get(ids[i/3]),j=r[7];r[7]+=3;
+  dst[j]=idx[i];dst[j+1]=idx[i+1];dst[j+2]=idx[i+2]
+ }
+ b.i=dst
+}
+// The shadow pass only reads position, so share the same corner across
+// hard normals, colours and material seams. Keep the full triangle list.
+function depthMesh(b){
+ const v=b.v,n=v.length/10,bits=new Uint32Array(v.buffer,v.byteOffset,v.length);
+ const mask=(1<<Math.ceil(Math.log2(n*2)))-1,table=new Uint32Array(mask+1);
+ const positions=new Float32Array(n*3),remap=new Uint32Array(n);
+ let count=0;
+ for(let i=0,j=0;i<n;i++,j+=10){
+  let h=Math.imul(bits[j],73856093)^Math.imul(bits[j+1],19349663)^Math.imul(bits[j+2],83492791);
+  h=(h^(h>>>16))&mask;
+  for(;;h=(h+1)&mask){
+   let id=table[h]-1;
+   if(id<0){
+    id=count++;table[h]=id+1;
+    positions[id*3]=v[j];positions[id*3+1]=v[j+1];positions[id*3+2]=v[j+2]
+   }else if(positions[id*3]!==v[j]||positions[id*3+1]!==v[j+1]||positions[id*3+2]!==v[j+2])continue;
+   remap[i]=id;break
+  }
+ }
+ const idx=count<65536?new Uint16Array(b.i.length):new Uint32Array(b.i.length);
+ for(let i=0;i<idx.length;i++)idx[i]=remap[b.i[i]];
+ return [positions.subarray(0,count*3),idx]
+}
+// Six homogeneous clip planes in local space. The extra metre covers
+// vertex movement in the wind, waves, mooring lines and gulls.
+function clipPlanes(dst,m,mirror,model){
+ let j=0;
+ for(let i=0;i<3;i++)for(let s=-1;s<=1;s+=2){
+  dst[j++]=m[3]+s*m[i];dst[j++]=m[7]+s*m[4+i];
+  dst[j++]=m[11]+s*m[8+i];dst[j++]=m[15]+s*m[12+i]
+ }
+ if(mirror){dst[j++]=model[1];dst[j++]=model[5];dst[j++]=model[9];dst[j++]=model[13]-.02}
+ return j
+}
+function inFrame(p,n,q,mask){
+ let overlap=0;
+ for(let i=0,k=1;i<n;i+=4,k*=2){
+  if(!(mask&k))continue;
+  const a=p[i],b=p[i+1],c=p[i+2],r=p[i+3]+abs(a)+abs(b)+abs(c);
+  if(r+a*q[a>=0?3:0]+b*q[b>=0?4:1]+c*q[c>=0?5:2]<0)return -1;
+  if(r+a*q[a>=0?0:3]+b*q[b>=0?1:4]+c*q[c>=0?2:5]<0)overlap|=k
+ }
+ return overlap
+}
 function device(g){
+ let activeProgram=null;
  const TEX=3553,FB=36160,BLEND=3042,TEST=2929;
  function program(vs,fs){
  let pr=g.createProgram();
@@ -2505,21 +2630,83 @@ function device(g){
  g.attachShader(pr,q);g.deleteShader(q)
  }
  g.linkProgram(pr);if(!g.getProgramParameter(pr,35714))throw Error(g.getProgramInfoLog(pr));
- const cache={};return obj=>{g.useProgram(pr);
- for(let key in obj){let val=obj[key],loc=cache[key]??(cache[key]=g.getUniformLocation(pr,key));if(loc===null)continue;
+ const cache=Object.create(null);return obj=>{if(activeProgram!==pr){g.useProgram(pr);activeProgram=pr}
+ for(let key in obj){let val=obj[key],loc=key in cache?cache[key]:(cache[key]=g.getUniformLocation(pr,key));if(loc===null)continue;
  if(['depth','mirrorMap','imageMap','zMap','lastFrame'].includes(key))g.uniform1i(loc,val);
  else if(typeof val==='number')g.uniform1f(loc,val);
  else if(val.length===16)g.uniformMatrix4fv(loc,false,val);
  else g['uniform'+val.length+'fv'](loc,val)
  }}
  }
- const solid=program(vert,fragment),shadow=program(depthVS,depthFS),skyPaint=program(full,skyFS),post=program(full,postFS),halo=program(glowVS,glowFS);
- for(let b of groups){
- b.vao=g.createVertexArray();g.bindVertexArray(b.vao);
- for(let [type,data] of [[34962,b.v],[34963,b.i]]){
- let buf=g.createBuffer();g.bindBuffer(type,buf);g.bufferData(type,data,35044)}
- for(let i=0;i<3;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i===2?4:3,5126,false,40,12*i)}
+ const variant=(src,name)=>src.replace(glHead,glHead+'#define '+name+'\n');
+ const solid=program(vert,fragment),reflection=program(vert,variant(fragment,'MIRROR')),
+ seaPaint=program(variant(vert,'OCEAN'),variant(fragment,'WATER')),
+ edgePaint=program(variant(vert,'OCEAN'),variant(fragment,'GLASS')),shadow=program(depthVS,depthFS),
+ skyPaint=program(variant(full,'FAR_SKY'),skyFS),post=program(full,postFS),halo=program(glowVS,glowFS);
+ const ext=g.getExtension('WEBGL_multi_draw');
+ function upload(vertices,indices,zOnly=false){
+  const vao=g.createVertexArray();g.bindVertexArray(vao);
+  for(const [type,data] of [[34962,vertices],[34963,indices]]){
+   g.bindBuffer(type,g.createBuffer());g.bufferData(type,data,35044)
+  }
+  for(let i=0;i<(zOnly?1:3);i++){
+   g.enableVertexAttribArray(i);g.vertexAttribPointer(i,i===2?4:3,5126,false,zOnly?12:40,12*i)
+  }
+  return {vao,bytes:indices.BYTES_PER_ELEMENT,type:indices.BYTES_PER_ELEMENT===2?5123:5125}
  }
+ let capacity=1;
+ for(const b of groups){
+  spatial(b);
+  capacity=max(capacity,b.parts.length);
+  if(b.v.length<65536*10)b.i=new Uint16Array(b.i);
+  b.mesh=upload(b.v,b.i);
+  if(!b.flags)b.depth=b.v.length>22000?upload(...depthMesh(b),true):b.mesh;
+  // After upload only the bounds and the draw counts are needed on CPU.
+  b.count=b.i.length;b.i=b.v=null
+ }
+ const counts=new Int32Array(capacity),offsets=new Int32Array(capacity);
+ const localPlanes=new Float64Array(28),worldPlanes=new Float64Array(28);
+ const casters=groups.filter(b=>!b.flags),opaque=groups.filter(b=>!b.flags||b.flags==='sub');
+ const surface=groups.filter(b=>b.flags==='water'),glass=groups.filter(b=>b.flags==='slice');
+ function submit(list,shader,vp,mirrored=false){
+  const depthOnly=shader===shadow;
+  const n=depthOnly?0:clipPlanes(worldPlanes,vp,mirrored,I);
+  let current=null;
+  for(const b of list){
+   const tr=b.transform;if(tr[13]<-99)continue;
+   const mesh=depthOnly?b.depth:b.mesh;
+   let ranges=0;
+   if(!depthOnly){
+    const p=tr===I?worldPlanes:localPlanes;
+    if(tr!==I)clipPlanes(p,mul(vp,tr),mirrored,tr);
+    const mask=inFrame(p,n,b.box,127);
+    if(mask<0)continue;
+    if(mask&&b.parts.length){
+     let end=-1;
+     for(const cell of b.parts){
+      if(inFrame(p,n,cell,mask)<0)continue;
+      const start=cell[6];
+      if(end>=0&&start-end<=(ext?1152:2700))counts[ranges-1]+=cell[7]-end;
+      else {offsets[ranges]=start*mesh.bytes;counts[ranges++]=cell[7]-start}
+      end=cell[7]
+     }
+     if(!ranges)continue
+    }
+   }
+   if(tr!==current){shader({model:tr});current=tr}
+   g.bindVertexArray(mesh.vao);
+   if(!ranges)g.drawElements(4,b.count,mesh.type,0);
+   else if(ext&&ranges>1)ext.multiDrawElementsWEBGL(4,counts,0,mesh.type,offsets,0,ranges);
+   else for(let j=0;j<ranges;j++)g.drawElements(4,counts[j],mesh.type,offsets[j])
+  }
+ }
+ // One compact stream, two blends. Preserve the original particle order.
+ const pilot=groups.find(b=>b.name==='harbour pilot'),loco=groups.find(b=>b.name==='locomotive');
+ const chimneys=flues.concat([[-2.64,8,0]]);
+ const sprites=new Float32Array(8*(lights.length+chimneys.length*13+16+37));
+ const pointsVAO=g.createVertexArray(),pointsVBO=g.createBuffer();
+ g.bindVertexArray(pointsVAO);g.bindBuffer(34962,pointsVBO);
+ for(let i=0;i<2;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,4,5126,false,32,i*16)}
  g.bindVertexArray(null);
  let texture=(w,h,depth,compare)=>{
  let tex=g.createTexture();g.bindTexture(TEX,tex);
@@ -2580,36 +2767,46 @@ function device(g){
  let [shade,mirror,color]=targets,light=lighting(hour),aspect=w/h,screen=vp(cam,aspect);
  for(let b of groups)b.transform=b.motion?b.motion(t):I;
  g.enable(TEST);g.depthFunc(515);g.depthMask(true);g.disable(BLEND);
- const paint=(b,shader)=>{if(b.transform[13]<-99)return;shader({model:b.transform});g.bindVertexArray(b.vao);g.drawElements(4,b.i.length,5125,0)};
  const key=hour.toFixed(2);
  if(!frame||frame%[5,3,2][q]===0||key!==shadowKey){
  shadowKey=key;mat=shadowMat(light.dir);
  renderTo(shade);shadow({vp:mat});
- for(let b of groups)if(!b.flags)paint(b,shadow)
+ submit(casters,shadow,mat)
  }
  let [u,_,v,a]=tugPath(t);
  const info={...light,tm:t%6000,sunVP:mat,aspect,bias:1/shade.w,depth:0,mirrorMap:1,px:[1/w,1/h],detail:[.62,.91,1][q],boat:[u,v,cos(a),-sin(a)]};
  useTexture(0,shade.z);useTexture(1,color.c);
  if(cam.eye[1]>0){
  const inv=I.slice();inv[5]=-1;renderTo(mirror);previousVP=mul(screen,inv);
- solid({...info,reflected:1,eye:turn(inv,cam.eye),vp:previousVP});
- for(let b of groups)if(!b.flags)paint(b,solid);
+ reflection({...info,eye:turn(inv,cam.eye),vp:previousVP});
+ submit(casters,reflection,previousVP,true);
+ g.invalidateFramebuffer(FB,[36096]);
  }
  if(cam.eye[1]<=0)previousVP=null;
- renderTo(multi||color);g.disable(TEST);g.bindVertexArray(null);skyPaint({...info,eye:cam.eye,direction:unit(sub(cam.target,cam.eye)),lens:Math.tan(cam.fov*PI/360)});g.drawArrays(4,0,3);g.enable(TEST);
- useTexture(1,mirror.c);solid({...info,reflected:0,vp:screen,eye:cam.eye});
- for(let b of groups)if(!b.flags||b.flags==='sub')paint(b,solid);
+ renderTo(multi||color);
+ useTexture(1,mirror.c);
+ const world={...info,vp:screen,eye:cam.eye};
+ solid(world);submit(opaque,solid,screen);
+ // Paint only uncovered samples at the far plane. The original depth
+ // buffer remains available to glass, water and the post-process.
+ g.depthMask(false);g.bindVertexArray(null);
+ skyPaint({...info,eye:cam.eye,direction:unit(sub(cam.target,cam.eye)),lens:Math.tan(cam.fov*PI/360)});
+ g.drawArrays(4,0,3);g.depthMask(true);
  g.enable(BLEND);g.blendFunc(770,771);
- for(let b of groups)if(b.flags==='water'||b.flags==='slice')paint(b,solid);
- g.bindVertexArray(null);g.depthMask(false);
+ seaPaint(world);submit(surface,seaPaint,screen);
+ edgePaint(world);submit(glass,edgePaint,screen);
+ g.depthMask(false);
  halo({vp:screen,px:info.px,lift:.003+min(.38,nearPlane(cam)*.00096)});
- function puff(p,w,c,a){halo({center:p,size:w,tint:[...c,a]});g.drawArrays(0,0,1)}
- for(let [x,y,z] of [...flues,[-2.64,8,0]]){
+ let ptr=0;
+ function puff(p,w,c,a){
+  sprites[ptr++]=p[0];sprites[ptr++]=p[1];sprites[ptr++]=p[2];sprites[ptr++]=w;
+  sprites[ptr++]=c[0];sprites[ptr++]=c[1];sprites[ptr++]=c[2];sprites[ptr++]=a
+ }
+ for(let [x,y,z] of chimneys){
  for(let i=0;i<13;i++){let f=((t*.161+i/13)%1),l=x===-2.64;let p=[x+f*f*(l?7:13),y+f*(l?6:12),z+sin(f*6+t)*f*2];
- if(l)p=point(groups.find(b=>b.name==='harbour pilot').transform,p);
+ if(l)p=point(pilot.transform,p);
  puff(p,1+f*7,[.434,.434,.443],-.165*(1-f))}
  }
- const loco=groups.find(b=>b.name==='locomotive');
  if(loco&&loco.transform[13]>0){
   let pos=point(loco.transform,[3.59,4.52,0]),f0=pos[0]+X;
   let visible=S(24,43,f0)*S(211,193,f0);
@@ -2618,15 +2815,21 @@ function device(g){
    puff(add(pos,[u*17,u*(10-2*u),sin(t+u*5)*u*2]),1.59+u*6.52,[.61,.621,.625],-.31*(1-u)*visible)
   }
  }
- g.blendFunc(770,1);
+ const smokeCount=ptr/8;
  if(light.light>.01){
  for(let L of lights)if(L.batch.transform[13]>-99)puff(point(L.batch.transform,L.p),L.size,L.c,1.09*light.light);
  for(let i=1;i<38;i++){let l=i*1.6;puff([-103.3+cos(t*.48)*l,25.35-.04*l,-9.7+sin(t*.48)*l],1.4+l*.108,[1,.8,.49],.147*light.light*(1-i/38))}
  }
+ g.bindVertexArray(pointsVAO);g.bindBuffer(34962,pointsVBO);
+ g.bufferData(34962,sprites,35040);
+ g.drawArrays(0,0,smokeCount);
+ if(ptr/8>smokeCount){g.blendFunc(770,1);g.drawArrays(0,smokeCount,ptr/8-smokeCount)}
+ g.bindVertexArray(null);
  g.disable(BLEND);g.depthMask(true);g.disable(TEST);
  if(multi){
  g.bindFramebuffer(readFB,multi.f);g.bindFramebuffer(drawFB,color.f);
  g.blitFramebuffer(0,0,w,h,0,0,w,h,16640,9728);
+ g.invalidateFramebuffer(readFB,[36064,36096]);
  }
  renderTo({f:null,w,h});useTexture(2,color.c);useTexture(3,color.z);
  useTexture(4,history);
@@ -2682,9 +2885,13 @@ function shareView(i){
 const points=new Map(),ratio=()=>innerWidth/Math.max(1,innerHeight),fit=()=>view?shot(view,ratio()):rail(sec,ratio());
 let presetIndex=-1;
 function cycle(x){cycling=x;button('loop','loop','昼夜循环',true,x);if(!x)goal=hour}
+let shownMinute=-1,lastProgress=-1;
+const progress=document.querySelector('#progress i'),shotLabel=byId('shot'),meter=byId('measure');
 function tickClock(){
  const total=Math.round(hour*60)%1440,str=v=>String(v).padStart(2,'0');
- range.value=total;clock.textContent=str(floor(total/60))+':'+str(total%60);range.setAttribute('aria-valuetext',clock.textContent);
+ if(total!==shownMinute){
+ shownMinute=total;range.value=total;clock.textContent=str(floor(total/60))+':'+str(total%60);range.setAttribute('aria-valuetext',clock.textContent);
+ }
  let i=hour<4||hour>=21?4:hour<8?0:hour<16?1:hour<18.5?2:3;
  if(i!==presetIndex){Array.from(byId('times').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));presetIndex=i}
 }
@@ -2715,12 +2922,13 @@ function motion(dt){
  }
  if(cycling){hour=(hour+dt*(24/240))%24;goal=hour}
  else{let d=(goal-hour+36)%24-12;hour=abs(d)<.001?goal:(24+hour+d*(1-exp(-dt*4.1)))%24}
- const meter=byId('measure');
- meter.hidden=view!==9||free||playing;
+ const hideMeter=view!==9||free||playing;
+ if(meter.hidden!==hideMeter)meter.hidden=hideMeter;
  if(!meter.hidden)meter.style.width=50*innerHeight/(2*cam.eye[1]*Math.tan(cam.fov*PI/360))+'px';
  tickClock();
- byId('shot').textContent=free?'自由视角':view?captions[view]:tourTitle(sec);
- document.querySelector('#progress i').style.transform='scaleX('+sec/DURATION+')'
+ const label=free?'自由视角':view?captions[view]:tourTitle(sec);
+ if(shotLabel.textContent!==label)shotLabel.textContent=label;
+ if(lastProgress!==sec){progress.style.transform='scaleX('+sec/DURATION+')';lastProgress=sec}
 }
 function orbit(a,p,l){let r=l*cos(p);cam.eye=add(cam.target,[sin(a)*r,l*sin(p),cos(a)*r])}
 function adjust(dx,dy,zoom,pan){

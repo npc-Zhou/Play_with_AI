@@ -15,7 +15,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          page='https://npc-zhou.github.io/Play_with_AI/'
+          page='https://npc-zhou.github.io/Play_with_AI/?v=6.1'
           # Compare to this release even if a CDN still has the previous branch tip.
           source="https://raw.githubusercontent.com/npc-Zhou/Play_with_AI/$GITHUB_SHA/index.html"
           curl --fail --silent --show-error --max-time 20 --retry 2 "$source" -o expected.html
@@ -25,6 +25,7 @@ jobs:
               if grep -q '^200 text/html' response.txt && cmp -s expected.html live.html; then
                 grep -q 'ADMIRAL HIPPER' live.html
                 grep -q 'webgl2' live.html
+                grep -q 'name="harbour-version" content="6.1"' live.html
                 sha256sum live.html
                 echo "Verified public page $page"
                 exit 0
@@ -78,8 +79,9 @@ jobs:
               def click(el):
                   target=call(sid+'/element',{'using':'css selector','value':'#'+el})
                   call(sid+'/element/'+next(iter(target.values()))+'/click',{})
-              call(sid+'/url',{'url':'https://npc-zhou.github.io/Play_with_AI/?v=6'})
+              call(sid+'/url',{'url':'https://npc-zhou.github.io/Play_with_AI/?v=6.1'})
               until("document.querySelector('#splash.loaded')!==null")
+              assert js("return document.querySelector('meta[name=harbour-version]').content==='6.1' && DURATION===120")
               assert js("return ['music','sound','loop'].every(i=>document.getElementById(i).getAttribute('aria-pressed')==='true')")
               # A real browser gesture unlocks audio when autoplay policy blocks it.
               call(sid+'/actions',{'actions':[{'type':'pointer','id':'mouse','parameters':{'pointerType':'mouse'},'actions':[{'type':'pointerMove','x':180,'y':140,'duration':100}]}]})
@@ -97,6 +99,25 @@ jobs:
                   frames=js("return [innerWidth,innerHeight,document.querySelector('canvas').width,document.querySelector('canvas').height]")
                   print('Verified viewport',frames,flush=True)
                   assert js("return ['guide','help','closeGuide','music','loop','play'].every(i=>{let r=document.getElementById(i).getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1&&r.width>0})")
+                  # Advance the live tour in this temporary profile. Sample the canvas
+                  # before the compositor discards the non-preserved drawing buffer.
+                  for at in (32,57.7,84,119.96):
+                      snapshot=call(sid+'/execute/async',{'script':"""
+                          const done=arguments[1];
+                          sec=arguments[0];
+                          requestAnimationFrame(()=>{
+                            const canvas=document.getElementById('sea');
+                            const gl=canvas.getContext('webgl2');
+                            const tiny=document.createElement('canvas');
+                            tiny.width=tiny.height=24;
+                            const ctx=tiny.getContext('2d');
+                            ctx.drawImage(canvas,0,0,24,24);
+                            const rgb=ctx.getImageData(0,0,24,24).data.filter((v,i)=>i%4!==3);
+                            done([document.getElementById('shot').textContent,gl.getError(),Math.max(...rgb)-Math.min(...rgb),sec]);
+                          });
+                      """,'args':[at]})
+                      print('Tour sample',snapshot,flush=True)
+                      assert snapshot[1]==0 and snapshot[2]>20 and snapshot[3]!=at
               click('closeGuide')
               click('music')
               until("document.getElementById('score').paused")
