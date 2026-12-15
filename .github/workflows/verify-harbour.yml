@@ -87,15 +87,21 @@ jobs:
               until("!document.getElementById('guide').hidden")
               until("document.getElementById('score').currentTime>0.12 && !document.getElementById('score').paused")
               print('Playback seconds',js("return document.getElementById('score').currentTime"),flush=True)
+              until("typeof audioCtx!=='undefined' && audioCtx.state==='running'")
+              print('Ambient audio context running',flush=True)
               for w,h in [(960,680),(412,904)]:
                   call(sid+'/window/rect',{'width':w,'height':h})
                   until("innerWidth<innerHeight" if h>w else "innerWidth>innerHeight")
-                  frames=js("return [innerWidth,innerHeight,document.querySelector('canvas').width]")
+                  # Layout changes immediately, the drawing buffer follows on the next frame.
+                  until("Math.abs(document.querySelector('canvas').width/document.querySelector('canvas').height-innerWidth/innerHeight)<.01")
+                  frames=js("return [innerWidth,innerHeight,document.querySelector('canvas').width,document.querySelector('canvas').height]")
                   print('Verified viewport',frames,flush=True)
                   assert js("return ['guide','help','closeGuide','music','loop','play'].every(i=>{let r=document.getElementById(i).getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1&&r.width>0})")
               click('closeGuide')
               click('music')
               until("document.getElementById('score').paused")
+              click('sound')
+              until("audioCtx.state==='suspended'")
               print('PASS public WebGL launch, audio playback, music pause, help panel and viewport checks',flush=True)
           finally:
               try:
