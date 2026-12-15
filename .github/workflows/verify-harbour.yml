@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html', '.github/workflows/verify-harbour.yml']
+    paths: ['index.html', 'trollfjord.mp3', '.github/workflows/verify-harbour.yml']
 
 permissions: {}
 jobs:
@@ -34,3 +34,70 @@ jobs:
           done
           echo "The public document could not be matched to the published source."
           exit 1
+      - name: Compare the complete public MP3 against the same release
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="https://raw.githubusercontent.com/npc-Zhou/Play_with_AI/$GITHUB_SHA/trollfjord.mp3"
+          curl --fail --silent --show-error --max-time 40 --retry 2 "$source" -o expected.mp3
+          curl --fail --silent --show-error --max-time 40 --retry 2 --write-out '%{http_code} %{content_type} %{size_download}\n' 'https://npc-zhou.github.io/Play_with_AI/trollfjord.mp3' -o live.mp3
+          cmp expected.mp3 live.mp3
+          sha256sum live.mp3
+      - name: Check the live scene, controls and soundtrack in a fresh Chrome session
+        shell: python
+        run: |
+          # Run ChromeDriver on the ephemeral runner with a fresh browser profile.
+          import json, subprocess, time, urllib.request, urllib.error
+          driver=subprocess.Popen(['chromedriver','--port=9515'], stdout=subprocess.DEVNULL)
+          root='http://127.0.0.1:9515'
+          def call(path,data=None,method=None):
+              req=urllib.request.Request(root+path, None if data is None else json.dumps(data).encode(),{'Content-Type':'application/json'},method=method)
+              try:
+                  with urllib.request.urlopen(req,timeout=55) as r:
+                      return json.load(r)['value']
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(e.read().decode()[:650]) from e
+          sid=None
+          try:
+              for _ in range(60):
+                  try:
+                      if call('/status')['ready']:break
+                  except urllib.error.URLError:time.sleep(.2)
+              options={'args':['--headless=new','--use-angle=swiftshader','--enable-unsafe-swiftshader','--window-size=960,680','--autoplay-policy=document-user-activation-required']}
+              session=call('/session',{'capabilities':{'alwaysMatch':{'browserName':'chrome','goog:chromeOptions':options}}})
+              sid='/session/'+session['sessionId']
+              print('Browser',session['capabilities']['browserVersion'],flush=True)
+              def js(code):
+                  return call(sid+'/execute/sync',{'script':code,'args':[]})
+              def until(code):
+                  for _ in range(60):
+                      result=js('return '+code)
+                      if result:return result
+                      time.sleep(.35)
+                  raise RuntimeError('Timed out checking '+code+' '+js('return document.body.innerText.slice(0,300)'))
+              def click(el):
+                  target=call(sid+'/element',{'using':'css selector','value':'#'+el})
+                  call(sid+'/element/'+next(iter(target.values()))+'/click',{})
+              call(sid+'/url',{'url':'https://npc-zhou.github.io/Play_with_AI/?v=6'})
+              until("document.querySelector('#splash.loaded')!==null")
+              assert js("return ['music','sound','loop'].every(i=>document.getElementById(i).getAttribute('aria-pressed')==='true')")
+              # A real browser gesture unlocks audio when autoplay policy blocks it.
+              call(sid+'/actions',{'actions':[{'type':'pointer','id':'mouse','parameters':{'pointerType':'mouse'},'actions':[{'type':'pointerMove','x':180,'y':140,'duration':100}]}]})
+              click('help')
+              until("!document.getElementById('guide').hidden")
+              until("document.getElementById('score').currentTime>0.12 && !document.getElementById('score').paused")
+              print('Playback seconds',js("return document.getElementById('score').currentTime"),flush=True)
+              for w,h in [(960,680),(412,904)]:
+                  call(sid+'/window/rect',{'width':w,'height':h})
+                  until("innerWidth<innerHeight" if h>w else "innerWidth>innerHeight")
+                  frames=js("return [innerWidth,innerHeight,document.querySelector('canvas').width]")
+                  print('Verified viewport',frames,flush=True)
+                  assert js("return ['guide','help','closeGuide','music','loop','play'].every(i=>{let r=document.getElementById(i).getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1&&r.width>0})")
+              click('closeGuide')
+              click('music')
+              until("document.getElementById('score').paused")
+              print('PASS public WebGL launch, audio playback, music pause, help panel and viewport checks',flush=True)
+          finally:
+              try:
+                  if sid:call(sid,method='DELETE')
+              finally:driver.terminate()
